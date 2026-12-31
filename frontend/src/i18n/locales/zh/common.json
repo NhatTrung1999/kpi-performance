@@ -2,8 +2,6 @@
   "appName": "KPI Performance",
   "user": "使用者",
   "loading": "載入中",
-  "openMenu": "開啟選單",
-  "closeMenu": "關閉選單",
   "mainNav": "主要導覽",
   "notifications": "通知",
   "unknownRole": "尚未設定角色",
@@ -28,7 +26,6 @@
     "close": "關閉通知"
   },
   "forbidden": {
-    "title": "無存取權限",
     "heading": "您沒有存取權限",
     "description": "此頁面僅開放給已授權的角色。如需存取，請聯絡管理員。",
     "back": "回首頁"
@@ -41,8 +38,6 @@
     "down": "下降"
   },
   "shell": {
-    "collapseSidebar": "收合側邊欄",
-    "expandSidebar": "展開側邊欄",
     "accountMenu": "帳號選單",
     "profile": "個人資料與設定",
     "shortcuts": "快捷鍵",
@@ -55,19 +50,16 @@
   "shortcuts": {
     "title": "快捷鍵",
     "description": "快捷鍵在任何地方皆可使用，輸入文字時除外。",
-    "toggleSidebar": "收合或展開側邊欄",
     "focusSearch": "搜尋目標與評核",
     "showShortcuts": "顯示快捷鍵列表",
     "closeDialog": "關閉選單與對話框",
     "keys": {
-      "toggleSidebar": "Ctrl B",
       "search": "Ctrl K",
       "showShortcuts": "?",
       "close": "Esc"
     }
   },
   "retry": "重試",
-  "quarterLabel": "Q{{quarter}} {{year}}",
   "roundLabel": "{{month}} 梯次",
   "underConstruction": {
     "heading": "建置中",

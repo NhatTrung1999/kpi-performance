@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { ABC_RULES } from '@/config/kpi-proposal';
 import { isListed, SAMPLE_ROWS } from '@/services/kpiProposal';
-import { diffOf, summarize, validateRow } from './logic';
+import { abcRuleOf, countFilters, diffOf, NO_FILTER, quarterOf, selectRows, summarize, validateRow, type RowIssue } from './logic';
 
 describe('summarize — đúng bộ dữ liệu mẫu 10 nhân viên', () => {
   const rows = SAMPLE_ROWS.filter(isListed);
@@ -79,5 +80,69 @@ describe('validateRow — quy tắc ABC', () => {
 
   it('chuỗi bình bầu sai định dạng không làm vỡ kiểm tra', () => {
     expect(validateRow({ abc: 'xx, 3', result: 'increase', prev: 0, next: 1_000_000 })).toBeNull();
+  });
+});
+
+describe('abcRuleOf — quy tắc áp cho dòng, kể cả khi chưa vi phạm', () => {
+  it('3C → phải giảm, 2C → giới hạn tăng, còn lại không ràng buộc', () => {
+    expect(['3C', '4C', '1A, 2C', '1A, 1B, 1C', '3B', ''].map((abc) => abcRuleOf({ abc }))).toEqual(['mustReduce', 'mustReduce', 'capIncrease', null, null, null]);
+  });
+
+  it('ngưỡng lấy từ ABC_RULES', () => {
+    expect(abcRuleOf({ abc: `${ABC_RULES.mustReduceAt}C` })).toBe('mustReduce');
+    expect(abcRuleOf({ abc: `${ABC_RULES.capAt}C` })).toBe('capIncrease');
+  });
+});
+
+describe('quarterOf', () => {
+  it('tháng → quý', () => {
+    expect(['2026-01', '2026-03', '2026-07', '2026-10', '2026-12'].map(quarterOf)).toEqual([1, 1, 3, 4, 4]);
+  });
+});
+
+describe('selectRows — danh sách đang hiển thị', () => {
+  const rows = SAMPLE_ROWS.filter(isListed);
+  const all = { unit: null, query: '', filter: NO_FILTER, sort: 'none' as const, issues: new Map<string, RowIssue>() };
+  const names = (view: Partial<Parameters<typeof selectRows>[1]>) => selectRows(rows, { ...all, ...view }).map((r) => r.name);
+
+  it('không lọc → đủ 10 người, đúng thứ tự gốc', () => {
+    expect(names({})).toEqual(rows.map((r) => r.name));
+  });
+
+  it('lọc theo đơn vị và từ khóa (tên hoặc số thẻ, không phân biệt hoa thường)', () => {
+    expect(names({ unit: 'Team C' })).toEqual(['ASPD', 'PLDM']);
+    expect(names({ query: ' pld ' })).toEqual(['PLDM']);
+    expect(names({ query: 'vn18' })).toEqual(['AFTT', 'HTTK']);
+  });
+
+  it('tìm không cần gõ dấu', () => {
+    const vn = [{ ...rows[0], name: 'Nguyễn Văn Đức' }];
+    expect(selectRows(vn, { ...all, query: 'van duc' })).toHaveLength(1);
+  });
+
+  it('lọc theo kết quả, tình trạng; nhiều mục cùng loại là "hoặc", khác loại là "và"', () => {
+    expect(names({ filter: { ...NO_FILTER, results: ['reduce', 'sick'] } })).toEqual(['XYZA', 'KMND']);
+    expect(names({ filter: { ...NO_FILTER, results: ['maintain'], statuses: ['active'] } })).toEqual(['ASPD']);
+  });
+
+  it('chỉ xem người có cảnh báo', () => {
+    expect(names({ filter: { ...NO_FILTER, issuesOnly: true }, issues: new Map([['p06', 'capIncrease']]) })).toEqual(['PLDM']);
+  });
+
+  it('người đang sửa vẫn ở lại dù không còn khớp bộ lọc', () => {
+    expect(names({ filter: { ...NO_FILTER, results: ['add'] }, keep: 'p01' })).toEqual(['XXXX', 'HTTK']);
+  });
+
+  it('sắp theo tên hai chiều, không đổi mảng gốc', () => {
+    const before = rows.map((r) => r.name);
+    const up = names({ sort: 'ascending' });
+    expect(up).toEqual([...before].sort());
+    expect(names({ sort: 'descending' })).toEqual([...up].reverse());
+    expect(rows.map((r) => r.name)).toEqual(before);
+  });
+
+  it('countFilters đếm số điều kiện đang bật', () => {
+    expect(countFilters(NO_FILTER)).toBe(0);
+    expect(countFilters({ results: ['reduce', 'sick'], statuses: ['active'], issuesOnly: true })).toBe(4);
   });
 });

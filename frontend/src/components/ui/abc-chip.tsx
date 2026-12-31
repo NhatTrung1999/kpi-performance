@@ -24,13 +24,14 @@ const TONE: Record<AbcChipTone, string> = {
 const defaultTone = (count: number, grade: string): AbcChipTone =>
   grade !== "C" ? "neutral" : count >= 3 ? "danger" : count === 2 ? "warning" : "neutral"
 
-function AbcChip({ count, grade, tone, className, ...props }: AbcChipProps) {
+function AbcChip({ count, grade, tone = defaultTone(count, grade), className, ...props }: AbcChipProps) {
   return (
     <span
       data-slot="abc-chip"
+      data-tone={tone}
       className={cn(
         "inline-flex h-[18px] flex-none items-center rounded-full px-1.5 text-[11px] leading-none font-semibold whitespace-nowrap tabular-nums",
-        TONE[tone ?? defaultTone(count, grade)],
+        TONE[tone],
         className
       )}
       {...props}

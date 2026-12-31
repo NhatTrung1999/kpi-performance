@@ -4,7 +4,7 @@ const Option = ({ children, selected }: { children: string; selected?: boolean }
   <div
     role="option"
     aria-selected={selected}
-    style={{ padding: '8px 12px', fontSize: 14, cursor: 'pointer', fontWeight: selected ? 600 : 400, background: selected ? 'var(--accent)' : undefined }}
+    style={{ padding: '8px 10px', borderRadius: 8, fontSize: 14, cursor: 'pointer', fontWeight: selected ? 600 : 400, background: selected ? 'var(--accent)' : undefined }}
   >
     {children}
   </div>
@@ -16,7 +16,7 @@ export const ChonDonVi = () => (
       <PopoverTrigger render={<Button variant="outline" style={{ width: 240, justifyContent: 'space-between' }} />}>
         Phòng Kinh doanh
       </PopoverTrigger>
-      <PopoverContent>
+      <PopoverContent style={{ padding: 4 }}>
         <Option selected>Phòng Kinh doanh</Option>
         <Option>Phòng Kế toán</Option>
         <Option>Phòng Nhân sự</Option>

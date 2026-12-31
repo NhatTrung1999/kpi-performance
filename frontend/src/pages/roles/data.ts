@@ -45,8 +45,7 @@ export const unitZh = (n: string) => {
   return d > 0 && /[一-鿿]/.test(n.slice(d)) ? n.slice(d + 1).trim() : '';
 };
 
-export const norm = (t: string) =>
-  t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+export { foldText as norm } from '@/lib/fold-text';
 
 export const leavesOf = (u: Unit): Unit[] => (u.k ? u.k.flatMap(leavesOf) : [u]);
 export const leafMapOf = (units: Unit[]): Record<string, Unit> =>

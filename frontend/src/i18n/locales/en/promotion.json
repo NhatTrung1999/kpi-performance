@@ -1,12 +1,14 @@
 {
-  "grid": "Promotion & salary proposal table",
-  "banner": {
-    "title": "LYV's Promotion & Salary Proposal · Round {{month}}",
-    "subtitle": "Effective date {{date}}",
+  "title": "Promotion & <b>salary</b>",
+  "hero": {
+    "name": "LYV's Promotion & Salary Proposal",
+    "effective": "Effective date {{date}}",
+    "deadline": "Due {{date}}",
     "proposed": "Proposed",
-    "proposedValue": "{{count}}/{{total}} employees",
-    "deadline": "Due {{date}}"
+    "proposedValue": "{{count}}/{{total}} employees"
   },
+  "list": "Employees",
+  "grid": "Promotion & salary proposal table",
   "status": {
     "draft": "Drafting",
     "submitted": "Awaiting approval",

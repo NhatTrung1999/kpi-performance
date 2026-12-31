@@ -1,24 +1,144 @@
 {
-  "banner": {
-    "title": "DC KPI提報 - 第{{round}}批",
-    "subtitle": "期間 {{range}}"
+  "title": "<b>KPI</b> 提報",
+  "hero": {
+    "quarter": "{{year}} 第 {{quarter}} 季",
+    "round": "DC · 第 {{round}} 批",
+    "range": "{{from}} – {{to}}",
+    "deadline": "截止日 {{date}}"
   },
   "badge": {
     "open": "開放中",
-    "deadline": "截止 {{date}}",
     "submitted": "已送出",
-    "awaiting": "待核准",
     "approved": "已核准",
     "filled": "已填寫",
     "decided": "已決定",
     "filledValue": "{{filled}}/{{total}}"
   },
-  "unitLabel": "部門：",
-  "unitFilter": "依部門篩選",
-  "nameFilter": "以姓名或工號搜尋",
-  "allUnits": "全部",
-  "searchPlaceholder": "搜尋姓名或工號",
+  "pill": {
+    "draft": "主管編製提報中",
+    "submitted": "已送出 · 待高階管理層核准",
+    "approved": "高階管理層已核准"
+  },
+  "list": "員工名單",
+  "unitFilter": "依單位篩選",
+  "allUnits": "所有單位",
+  "searchPlaceholder": "依姓名或工號搜尋",
   "search": "搜尋員工",
+  "filter": {
+    "button": "篩選",
+    "result": "評核結果",
+    "hrStatus": "人事狀況",
+    "working": "在職",
+    "issuesOnly": "只看有 ABC 警示的員工",
+    "clear": "清除篩選"
+  },
+  "columns": {
+    "employee": "員工",
+    "cardNo": "工號",
+    "unit": "單位",
+    "position": "職務",
+    "joinDate": "到職日",
+    "seniority": "年資",
+    "abc": "ABC 評等",
+    "abcPeriod": "近 3 個月",
+    "hrStatus": "人事狀況",
+    "result": "評核結果",
+    "prev": "第 {{quarter}} 季 KPI",
+    "prevShort": "第 {{quarter}} 季：",
+    "next": "提報 KPI",
+    "diff": "差額"
+  },
+  "years": "{{value}} 年",
+  "leaveRange": "{{from}} – {{to}}",
+  "resignFrom": "{{date}} 起離職",
+  "total": "合計",
+  "employeeCount_one": "{{count}} 位員工",
+  "employeeCount_other": "{{count}} 位員工",
+  "detail": {
+    "title": "提報詳情",
+    "previous": "上一位員工",
+    "following": "下一位員工",
+    "close": "關閉詳情",
+    "position": "{{index}} / {{total}}",
+    "compare": "KPI 比較",
+    "prevQuarter": "第 {{quarter}} 季",
+    "nextQuarter": "第 {{quarter}} 季 · 提報",
+    "same": "不變",
+    "abc": "近 3 個月評等",
+    "duties": "目前工作與績效",
+    "dutiesPlaceholder": "請輸入工作成果的評語…",
+    "amount": "提報 KPI 金額",
+    "note": "備註",
+    "board": "管理委員會的決定",
+    "save": "儲存提報",
+    "saved": "已儲存"
+  },
+  "results": {
+    "suspend": {
+      "label": "暫緩KPI",
+      "hint": "(Suspend KPI)",
+      "short": "暫緩 KPI",
+      "reason": ""
+    },
+    "sick": {
+      "label": "依病假時間調降KPI",
+      "hint": "(Reduce KPI based on sick leave duration)",
+      "short": "調降 KPI",
+      "reason": "依病假期間"
+    },
+    "cancel": {
+      "label": "取消KPI",
+      "hint": "(Cancelled KPI)",
+      "short": "取消 KPI",
+      "reason": ""
+    },
+    "maintain": {
+      "label": "維持KPI",
+      "hint": "(maintain KPI)",
+      "short": "維持 KPI",
+      "reason": ""
+    },
+    "increase": {
+      "label": "依工作績效調升KPI",
+      "hint": "(Increase KPI based on work performance)",
+      "short": "調升 KPI",
+      "reason": "依工作績效"
+    },
+    "reduce": {
+      "label": "依工作績效調降KPI",
+      "hint": "(Reduce KPI based on Job performance)",
+      "short": "調降 KPI",
+      "reason": "依工作績效"
+    },
+    "add": {
+      "label": "Add new KPI",
+      "hint": "",
+      "short": "新增 KPI",
+      "reason": ""
+    }
+  },
+  "status": {
+    "active": "",
+    "maternity": "產假中",
+    "sickLeave": "長期病假",
+    "resigning": "即將離職",
+    "contractSuspended": "合約暫停",
+    "resigned": "已離職"
+  },
+  "issue": {
+    "mustReduce": "ABC評等3C：必須選擇調降KPI",
+    "capIncrease": "ABC評等2C：最多只能調升 {{max}}"
+  },
+  "fieldIssue": {
+    "mustReduce": "不符規則：有 {{times}}C 時必須選擇調降 KPI 的結果。",
+    "capIncrease": "超過上限：有 {{times}}C 時最多調升 {{max}}。"
+  },
+  "rules": {
+    "body": "績效評核結合近 3 個月的 ABC 評等。",
+    "c3": "調降 KPI",
+    "c2": "最多調升 {{max}}",
+    "c1": "不影響"
+  },
   "issues_one": "尚有 {{count}} 項ABC評等警示",
   "issues_other": "尚有 {{count}} 項ABC評等警示",
   "saveDraft": "儲存草稿",
@@ -27,11 +147,6 @@
   "submit": "確認並送出",
   "approve": "核准",
   "return": "退回",
-  "pill": {
-    "draft": "主管編製提報中",
-    "submitted": "已送出 · 待高階管理層核准",
-    "approved": "高階管理層已核准"
-  },
   "loadError": "無法載入KPI提報。",
   "saveError": "無法儲存草稿，請再試一次。",
   "actionError": "無法執行，請再試一次。",
@@ -43,7 +158,7 @@
   "confirm": {
     "cancel": "取消",
     "submit": {
-      "title": "送出 {{units}} 部門的KPI提報？",
+      "title": "送出 {{units}} 單位的KPI提報？",
       "description": "高階管理層將收到通知郵件。送出後無法修改，除非被退回。",
       "confirm": "確認送出"
     },
@@ -58,77 +173,11 @@
       "confirm": "退回"
     }
   },
-  "grid": "KPI提報表",
-  "groups": {
-    "hr": "取自人資系統資料",
-    "cqFill": "主管依所負責員工之工作性質自行填寫",
-    "preset": "預先設定並供選擇",
-    "system": "取自系統最近期資訊",
-    "cqGive": "主管參考各項評核標準後自行給定",
-    "auto": "系統自動計算"
-  },
-  "cols": {
-    "unit": { "label": "單位", "sub": "BỘ PHẬN" },
-    "name": { "label": "姓名", "sub": "HỌ TÊN" },
-    "cardNo": { "label": "工號", "sub": "SỐ THẺ" },
-    "joinDate": { "label": "進廠日期", "sub": "NVCT" },
-    "seniority": { "label": "工作年資", "sub": "Thâm niên làm việc" },
-    "position": { "label": "職務", "sub": "Chức vụ" },
-    "abc": { "label": "近3個月ABC評等", "sub": "" },
-    "status": { "label": "員工狀態", "sub": "" },
-    "leave": { "label": "病假/產假/合約暫停期間", "sub": "" },
-    "resignDate": { "label": "離職日期", "sub": "" },
-    "duties": { "label": "目前職責與績效", "sub": "Công việc đang phụ trách & hiệu suất" },
-    "result": { "label": "審核結果", "sub": "Kết quả đánh giá" },
-    "prev": { "label": "{{period}}", "sub": "（金額）" },
-    "next": { "label": "{{period}}", "sub": "（金額）" },
-    "diff": { "label": "Diff", "sub": "" },
-    "note": { "label": "備註", "sub": "" },
-    "board": { "label": "管理委員會的決定", "sub": "Quyết định của BLĐ" }
-  },
-  "results": {
-    "suspend": { "label": "暫緩KPI", "hint": "(Suspend KPI)" },
-    "sick": { "label": "依病假時間調降KPI", "hint": "(Reduce KPI based on sick leave duration)" },
-    "cancel": { "label": "取消KPI", "hint": "(Cancelled KPI)" },
-    "maintain": { "label": "維持KPI", "hint": "(maintain KPI)" },
-    "increase": { "label": "依工作績效調升KPI", "hint": "(Increase KPI based on work performance)" },
-    "reduce": { "label": "依工作績效調降KPI", "hint": "(Reduce KPI based on Job performance)" },
-    "add": { "label": "Add new KPI", "hint": "" }
-  },
-  "status": {
-    "active": "",
-    "maternity": "產假中",
-    "sickLeave": "長期病假",
-    "resigning": "即將離職",
-    "contractSuspended": "合約暫停",
-    "resigned": "已離職"
-  },
-  "leaveRange": "{{from}} → {{to}}",
-  "issue": {
-    "mustReduce": "ABC評等3C：必須選擇調降KPI",
-    "capIncrease": "ABC評等2C：最多只能調升 {{max}}"
-  },
-  "rules": {
-    "body": "工作績效評核須結合近3個月A-B-C評等",
-    "c3": "3C：調降KPI",
-    "c2": "2C：最多調升 {{max}}",
-    "c1": "1C：不影響"
-  },
-  "total": "合計",
-  "employeeCount_one": "{{count}} 位員工",
-  "employeeCount_other": "{{count}} 位員工",
-  "placeholder": "輸入...",
   "none": "—",
+  "placeholder": "輸入...",
   "boardPending": "待高階管理層",
   "boardOnly": "僅高階管理層可更新",
-  "noMatch": "沒有符合的員工。",
-  "noScopeTitle": "尚未被指派任何部門",
-  "noScopeHint": "請聯絡管理員，指派您所管理的部門。",
-  "fields": {
-    "duties": "{{name}} 的職責與績效",
-    "result": "{{name}} 的審核結果",
-    "amount": "{{name}} 本期KPI金額",
-    "note": "{{name}} 的備註",
-    "decision": "高階管理層對 {{name}} 的決定"
-  }
+  "noMatch": "沒有符合的員工。請換個關鍵字或減少篩選條件。",
+  "noScopeTitle": "尚未被指派任何單位",
+  "noScopeHint": "請聯絡管理員，指派您所管理的單位。"
 }

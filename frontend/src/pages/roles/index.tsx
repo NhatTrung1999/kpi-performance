@@ -1,18 +1,18 @@
 import { Dialog } from '@base-ui/react/dialog';
 import { Check, ChevronDown, Search, SearchX, ShieldCheck, TriangleAlert, UserCheck, Users, X } from 'lucide-react';
 import { useMemo, useRef, useState, type ReactNode, type UIEvent } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
+import { PageHero } from '@/components/common/page-hero';
+import { PersonBadge } from '@/components/common/person-badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { DataGrid, type DataGridColumn } from '@/components/ui/data-grid';
 import { Input } from '@/components/ui/input';
 import { Pill } from '@/components/ui/metric-card';
-import { PageBanner } from '@/components/ui/page-banner';
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger, onListKeyDown } from '@/components/ui/popover';
-import { PageShell, TableCard, TableCardBar, TableCardBody } from '@/components/ui/table-page';
+import { PageShell, TableCard, TableCardBody } from '@/components/ui/table-page';
 import { toast } from '@/components/ui/toast';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import { useGlassPopup } from '@/hooks/use-is-desktop';
 import { ApiError } from '@/lib/axios';
 import { formatNumber, formatSlashDate } from '@/lib/format';
 import { useUnsavedChanges } from '@/lib/unsaved-changes';
@@ -31,10 +31,10 @@ import { leafToScope, scopeToLeaf, useManagers, useSaveManagers, type ManagerCha
 /** Vai trò đã giao = màu thương hiệu; chưa phân quyền = cam nhạt (token cảnh báo). */
 const ROLE_TONE: Record<Role, 'brand' | 'warning'> = { CQ: 'brand', NONE: 'warning' };
 
-/** Cột bảng theo % (layout 9): lấp đủ chiều ngang; mỗi cột có bề rộng tối thiểu (COL_MIN, ~820px tổng) để màn hẹp
+/** Cột bảng theo % (layout 9): lấp đủ chiều ngang; mỗi cột có bề rộng tối thiểu (COL_MIN, ~900px tổng) để màn hẹp
  *  (điện thoại, tablet dọc) cuộn ngang trong khung bảng thay vì bóp chữ thành "Bộ p…". */
-const COL_WIDTH = { name: 26, dept: 18, position: 15, joinDate: 11, role: 14, scope: 16 } as const;
-const COL_MIN = { name: 170, dept: 140, position: 120, joinDate: 96, role: 128, scope: 170 } as const;
+const COL_WIDTH = { name: 24, dept: 18, position: 15, joinDate: 11, role: 14, scope: 18 } as const;
+const COL_MIN = { name: 170, dept: 140, position: 120, joinDate: 112, role: 128, scope: 236 } as const;
 type ColKey = keyof typeof COL_WIDTH;
 const width = (k: ColKey) => `minmax(${COL_MIN[k]}px,${COL_WIDTH[k]}fr)`;
 
@@ -62,7 +62,6 @@ const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((
 
 const Roles = () => {
   const { t } = useTranslation(['roles', 'common']);
-  const glass = useGlassPopup();
   const roleLabel = (role: Role) => t(`role.${role}`);
 
   const unitsQuery = useUnits();
@@ -325,134 +324,96 @@ const Roles = () => {
 
   return (
     <>
-      <PageShell className="relative gap-3">
-        <PageBanner
-          icon={<ShieldCheck />}
-          title={t('title')}
-          subtitle={`${t('titleZh')} · ${t('subtitle')}`}
-          loadingLabel={t('common:loading')}
-          badges={[
-            {
-              label: t('badgeManagers'),
-              value: formatNumber(managerPsks.length),
-              loading: managersQuery.isPending,
-              onClick: showOverview,
-              active: overview,
-              title: t('allManagersHint'),
-            },
-            ...(orphanCount > 0
-              ? [{
-                  label: t('badgeOrphan'),
-                  value: formatNumber(orphanCount),
-                  loading: loading,
-                  dot: true,
-                  onClick: () => {
-                    setOrphanOnly(true);
-                    menuRef.current?.open();
-                  },
-                  active: orphanOnly,
-                  title: t('filterOrphan'),
-                }]
-              : []),
-          ]}
-        />
-
-        <div className="relative z-10 flex flex-none flex-wrap items-center gap-2">
-          <button
-            type="button"
-            aria-pressed={overview}
-            onClick={showOverview}
-            title={t('allManagersHint')}
-            className={cn(
-              'inline-flex h-9 flex-none items-center gap-2 rounded-lg border px-3 text-[13px] font-medium whitespace-nowrap outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand/50',
-              // Đang bật: cùng nền gradient thương hiệu với nút chính (Button default) và tab sidebar.
-              overview ? 'border-transparent bg-brand-gradient font-semibold text-white shadow-brand' : 'border-border bg-card text-text-secondary shadow-field hover:border-border-strong hover:text-foreground'
+      <PageShell className="af-page relative">
+        <PageHero
+          title={<Trans t={t} i18nKey="title" components={{ b: <b /> }} />}
+          facts={[{ icon: ShieldCheck, text: `${t('titleZh')} · ${t('subtitle')}` }]}
+        >
+          <div className="af-chips">
+            <button type="button" className="af-chip" aria-pressed={overview} onClick={showOverview} title={t('allManagersHint')}>
+              {t('badgeManagers')} <b className="tabular-nums">{managersQuery.isPending ? '…' : formatNumber(managerPsks.length)}</b>
+            </button>
+            {orphanCount > 0 && (
+              <button
+                type="button"
+                className="af-chip"
+                aria-pressed={orphanOnly}
+                title={t('filterOrphan')}
+                onClick={() => {
+                  setOrphanOnly(true);
+                  menuRef.current?.open();
+                }}
+              >
+                <i aria-hidden="true" />
+                {t('badgeOrphan')} <b className="tabular-nums">{loading ? '…' : formatNumber(orphanCount)}</b>
+              </button>
             )}
-          >
-            <UserCheck aria-hidden="true" className="size-[15px] flex-none" />
-            {t('allManagers')}
-            <span className={cn('text-[11.5px] tabular-nums', overview ? 'opacity-80' : 'text-muted-foreground')}>{formatNumber(managerPsks.length)}</span>
-          </button>
-          <UnitMenu
-            ref={menuRef}
-            units={units}
-            status={unitsQuery.status}
-            onRetry={() => void unitsQuery.refetch()}
-            selected={overview ? undefined : fu}
-            onPick={pickUnit}
-            covered={covered}
-            orphanOnly={orphanOnly}
-            orphanCount={orphanCount}
-            onOrphanOnlyChange={setOrphanOnly}
-          />
-
-          {/* Ô tìm co giãn (48–65) để hàng công cụ không nhảy 1↔2 dòng khi số đếm ở nút lọc đổi độ rộng lúc tải xong. */}
-          <div className="w-full sm:w-auto sm:max-w-65 sm:min-w-48 sm:flex-1">
-            <Input
-              value={q}
-              onChange={(e) => { setQ(e.target.value); setLimit(STEP); }}
-              placeholder={t('searchEmployeePlaceholder')}
-              aria-label={t('searchEmployee')}
-              startIcon={<Search />}
-              className="h-9 pr-9 pl-9"
-              endAdornment={
-                q && (
-                  <button type="button" aria-label={t('clearSearch')} onClick={() => { setQ(''); setLimit(STEP); }} className="absolute top-1/2 right-2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground">
-                    <X className="size-3.5" />
-                  </button>
-                )
-              }
-            />
           </div>
-          <span aria-hidden="true" className="mx-1 h-5 w-px bg-border max-md:hidden" />
-          <div role="group" aria-label={t('quickFilter')} className="flex flex-wrap items-center gap-1.5">
-            {ROLE_FILTER_KEYS.map((key) => {
-              const on = filter === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => pickFilter(key)}
-                  className={cn(
-                    'inline-flex h-7.5 items-center gap-1.5 rounded-full border px-3 text-[12.5px] whitespace-nowrap outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand/50',
-                    // Cùng tông xanh thương hiệu với nút "Tất cả chủ quản" (bản nhạt: lọc phụ, không tranh với nút chính).
-                    on ? 'border-brand/40 bg-accent font-semibold text-accent-foreground' : 'border-border bg-card font-medium text-text-secondary hover:border-border-strong hover:text-foreground'
-                  )}
-                >
-                  {t(`tabs.${key}`)}
-                  <span className={cn('text-[11.5px] tabular-nums', on ? 'opacity-80' : 'text-muted-foreground')}>{formatNumber(quickCount(key))}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        </PageHero>
 
         <TableCard>
-          <TableCardBar className="flex-wrap justify-between gap-3 border-b border-border px-4 py-3">
-            <h2 className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[15px] font-semibold">
-              <span className="whitespace-nowrap">{t('listTitle')}</span>
-              {(overview || fu) && (
-                <>
-                  <span className="text-muted-foreground">·</span>
-                  <span className="truncate">{overview ? t('allManagersTitle') : fuName}</span>
-                </>
-              )}
-              <span className="text-xs font-normal whitespace-nowrap text-muted-foreground">{t('listZh')}</span>
-            </h2>
-            <div className="flex items-center gap-2">
-              {rows.length !== people.length && <span className="text-xs text-muted-foreground tabular-nums">{t('shown', { n: formatNumber(rows.length) })}</span>}
-              <Pill tone="neutral">{t('total', { n: formatNumber(people.length) })}</Pill>
+          <div className="af-toolbar af-toolbar-long">
+            <div className="af-heading">
+              <h2>
+                {t('listTitle')}
+                <span className="af-count tabular-nums" title={t('total', { n: formatNumber(people.length) })}>
+                  {formatNumber(people.length)}
+                </span>
+              </h2>
+              <small>
+                {[overview ? t('allManagersTitle') : fuName, t('listZh'), rows.length !== people.length && t('shown', { n: formatNumber(rows.length) })].filter(Boolean).join(' · ')}
+              </small>
             </div>
-          </TableCardBar>
-          <TableCardBody onScroll={onBodyScroll} className={cn('flex flex-col', changes.length > 0 && drawer === null && 'pb-20')}>
+            <div className="af-search">
+              <Input
+                value={q}
+                onChange={(e) => { setQ(e.target.value); setLimit(STEP); }}
+                placeholder={t('searchEmployeePlaceholder')}
+                aria-label={t('searchEmployee')}
+                startIcon={<Search />}
+                endAdornment={
+                  q && (
+                    <button type="button" aria-label={t('clearSearch')} onClick={() => { setQ(''); setLimit(STEP); }} className="absolute top-1/2 right-2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground">
+                      <X className="size-3.5" />
+                    </button>
+                  )
+                }
+              />
+            </div>
+            <UnitMenu
+              ref={menuRef}
+              units={units}
+              status={unitsQuery.status}
+              onRetry={() => void unitsQuery.refetch()}
+              selected={overview ? undefined : fu}
+              onPick={pickUnit}
+              covered={covered}
+              orphanOnly={orphanOnly}
+              orphanCount={orphanCount}
+              onOrphanOnlyChange={setOrphanOnly}
+            />
+            <button type="button" aria-pressed={overview} onClick={showOverview} title={t('allManagersHint')} className="af-filter">
+              <UserCheck aria-hidden="true" />
+              {t('allManagers')}
+              <span className="tabular-nums">{formatNumber(managerPsks.length)}</span>
+            </button>
+            <div role="group" aria-label={t('quickFilter')} className="af-segment">
+              {ROLE_FILTER_KEYS.map((key) => (
+                <button key={key} type="button" aria-pressed={filter === key} onClick={() => pickFilter(key)}>
+                  {t(`tabs.${key}`)}
+                  <span className="tabular-nums">{formatNumber(quickCount(key))}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <TableCardBody onScroll={onBodyScroll} className={cn('flex flex-col border-t border-border', changes.length > 0 && drawer === null && 'pb-20')}>
             <DataGrid
               aria-label={t('listTitle')}
               columns={loading ? skeletonColumns : columns}
               rows={loading ? SKELETON_ROWS : shownRows}
               rowKey={(p) => p.psk}
               density="comfortable"
-              striped
+              className="roles-grid"
               hoverRows={!loading}
               empty={empty}
               fillEmpty
@@ -479,28 +440,21 @@ const Roles = () => {
 
       <Dialog.Root open={drawer !== null} onOpenChange={(o) => !o && closeDrawer()}>
         <Dialog.Portal>
-          <Dialog.Backdrop className="fixed inset-0 z-50 bg-[rgba(10,20,25,.34)] transition-opacity duration-300 data-ending-style:duration-200 data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none" />
-          <Dialog.Popup
-            className={cn(
-              // Tấm nổi: cách mép trên/phải/dưới màn hình 12px, bo 20px, viền quanh (không dính sát cạnh màn hình).
-              'fixed inset-y-3 right-3 z-51 flex w-117 max-w-[calc(100%-1.5rem)] flex-col overflow-hidden rounded-[20px] border border-border bg-card text-foreground shadow-toast',
-              // Mở: trượt vào từ phải + hiện dần; đóng: trượt ra nhanh hơn. Tắt khi bật "giảm chuyển động".
-              'transition-[translate,opacity] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] data-starting-style:translate-x-[calc(100%+2rem)] data-starting-style:opacity-0 data-ending-style:translate-x-[calc(100%+2rem)] data-ending-style:opacity-0 data-ending-style:duration-200 data-ending-style:ease-in motion-reduce:transition-none',
-              glass && cn(glass, 'liquid-drawer')
-            )}
-          >
-            <div className="flex flex-none items-start gap-3 border-b border-border px-5 pt-5 pb-4">
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <Dialog.Title className="text-[11px] font-semibold tracking-[.08em] text-muted-foreground uppercase">{t('drawerTitle')}</Dialog.Title>
-                <span className="truncate text-lg font-semibold">{dPerson?.name}</span>
-                <span className="text-xs text-muted-foreground tabular-nums">{t('drawerSub', { id: dPerson?.id ?? '' })}</span>
-              </div>
-              <Dialog.Close render={<Button variant="ghost" size="icon-sm" />} aria-label={t('close')}>
-                <X />
+          <Dialog.Backdrop className="af-backdrop" />
+          <Dialog.Popup className="af-side af-sheet roles-drawer">
+            <div className="af-side-head">
+              <Dialog.Title>{t('drawerTitle')}</Dialog.Title>
+              <Dialog.Close aria-label={t('close')} title={t('close')}>
+                <X aria-hidden="true" />
               </Dialog.Close>
             </div>
-            <div className="flex flex-none flex-col gap-2 px-5 pt-3.5 pb-2">
-              <Input value={dq} onChange={(e) => setDq(e.target.value)} placeholder={t('searchUnitPlaceholder')} aria-label={t('searchUnit')} startIcon={<Search />} className="h-9 pl-9" />
+            <div className="flex-none px-(--af-pad)">
+              <PersonBadge name={dPerson?.name ?? ''}>
+                <p className="tabular-nums">{t('drawerSub', { id: dPerson?.id ?? '' })}</p>
+              </PersonBadge>
+            </div>
+            <div className="flex flex-none flex-col gap-2 px-(--af-pad) pt-3.5 pb-2">
+              <Input value={dq} onChange={(e) => setDq(e.target.value)} placeholder={t('searchUnitPlaceholder')} aria-label={t('searchUnit')} startIcon={<Search />} className="h-10 rounded-xl pl-9 text-sm" />
               <Dialog.Description className="text-xs text-muted-foreground">{t('drawerHint')}</Dialog.Description>
             </div>
             <div role="tree" aria-multiselectable="true" className="flex min-h-0 flex-1 flex-col gap-px overflow-y-auto px-3 pt-1 pb-3">
@@ -536,7 +490,7 @@ const Roles = () => {
                 );
               })}
             </div>
-            <div className="flex flex-none items-center gap-3 border-t border-border bg-card px-5 py-3.5">
+            <div className="af-side-foot">
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="text-[13.5px] font-semibold tabular-nums">
                   {t('selectedSummary', {
@@ -546,9 +500,9 @@ const Roles = () => {
                 </span>
                 <span className="text-[11px] text-muted-foreground">{t('selectedZh')}</span>
               </div>
-              <Button variant="outline" className="h-9" onClick={closeDrawer}>{t('cancel')}</Button>
+              <Button variant="outline" size="xl" onClick={closeDrawer}>{t('cancel')}</Button>
               <Button
-                className="h-9"
+                size="xl"
                 disabled={dSel.length === 0}
                 onClick={() => {
                   if (drawer !== null) setScopes((s) => ({ ...s, [drawer]: [...dSel] }));

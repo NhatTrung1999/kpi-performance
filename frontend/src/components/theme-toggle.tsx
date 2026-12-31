@@ -4,7 +4,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
-/** Nút sáng/tối (thanh trên trang trong + trang đăng nhập, cạnh nút ngôn ngữ). Icon là chế độ sẽ chuyển sang. */
+/** Nút sáng/tối (thanh trên trang trong + trang đăng nhập, cạnh nút ngôn ngữ). Icon là chế độ đang dùng (theo thiết kế, như trang đăng nhập); nhãn nói việc sẽ làm. */
 export function ThemeToggle({ className }: { className?: string }) {
   const { t } = useTranslation();
   const { theme, toggle } = useTheme();
@@ -22,7 +22,7 @@ export function ThemeToggle({ className }: { className?: string }) {
           className
         )}
       >
-        {isDark ? <Sun aria-hidden="true" className="size-4" strokeWidth={1.8} /> : <Moon aria-hidden="true" className="size-4" strokeWidth={1.8} />}
+        {isDark ? <Moon aria-hidden="true" className="size-4" strokeWidth={1.8} /> : <Sun aria-hidden="true" className="size-4" strokeWidth={1.8} />}
       </button>
     </Tooltip>
   );

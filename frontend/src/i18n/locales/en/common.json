@@ -2,8 +2,6 @@
   "appName": "KPI Performance",
   "user": "User",
   "loading": "Loading",
-  "openMenu": "Open menu",
-  "closeMenu": "Close menu",
   "mainNav": "Main navigation",
   "notifications": "Notifications",
   "unknownRole": "Role not determined",
@@ -28,7 +26,6 @@
     "close": "Dismiss notification"
   },
   "forbidden": {
-    "title": "Access denied",
     "heading": "You don't have access",
     "description": "This page is only available to authorized roles. If you need access, please contact an administrator.",
     "back": "Back to home"
@@ -41,8 +38,6 @@
     "down": "Down"
   },
   "shell": {
-    "collapseSidebar": "Collapse sidebar",
-    "expandSidebar": "Expand sidebar",
     "accountMenu": "Account menu",
     "profile": "Profile & settings",
     "shortcuts": "Keyboard shortcuts",
@@ -55,19 +50,16 @@
   "shortcuts": {
     "title": "Keyboard shortcuts",
     "description": "Shortcuts work anywhere except while typing in a field.",
-    "toggleSidebar": "Collapse or expand the sidebar",
     "focusSearch": "Search goals and reviews",
     "showShortcuts": "Show keyboard shortcuts",
     "closeDialog": "Close menus and dialogs",
     "keys": {
-      "toggleSidebar": "Ctrl B",
       "search": "Ctrl K",
       "showShortcuts": "?",
       "close": "Esc"
     }
   },
   "retry": "Retry",
-  "quarterLabel": "Q{{quarter}} {{year}}",
   "roundLabel": "Round {{month}}",
   "underConstruction": {
     "heading": "Under construction",

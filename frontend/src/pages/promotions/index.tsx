@@ -1,13 +1,13 @@
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Check, ChevronDown, Lock, Search, TrendingUp, TriangleAlert } from 'lucide-react';
+import { useCallback, useDeferredValue, useMemo, useRef, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
+import { CalendarDays, Check, ChevronDown, Clock, FileText, Info, Lock, Search, TriangleAlert } from 'lucide-react';
+import { PageHero } from '@/components/common/page-hero';
 import { Button } from '@/components/ui/button';
 import { DataGrid } from '@/components/ui/data-grid';
 import { ConfirmDialog } from '@/components/ui/dialog';
 import { FormAlert } from '@/components/ui/form-alert';
 import { Input } from '@/components/ui/input';
 import { Pill } from '@/components/ui/metric-card';
-import { PageBanner, type PageBannerBadge } from '@/components/ui/page-banner';
 import { Popover, PopoverContent, PopoverTrigger, onListKeyDown } from '@/components/ui/popover';
 import { PageShell, TableCard, TableCardBody, TableSkeleton } from '@/components/ui/table-page';
 import { toast } from '@/components/ui/toast';
@@ -18,7 +18,6 @@ import { useCurrentUser } from '@/lib/session';
 import { useUnsavedChanges } from '@/lib/unsaved-changes';
 import { cn } from '@/lib/utils';
 import { applyEdit, type PromotionEdit, type PromotionRow } from '@/services/promotionProposal';
-import { usePagePeriodStore } from '@/stores/page-period';
 import { fieldClass } from './cells';
 import { buildColumns } from './columns';
 import { GuideStrip } from './guide-strip';
@@ -30,8 +29,6 @@ const NO_COLLAPSE: ReadonlySet<ColumnGroup> = new Set();
 
 const optionClass =
   'flex min-h-9 cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-xs outline-none hover:bg-muted focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-brand/50';
-const triggerClass =
-  'flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-[13px] font-medium outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 data-popup-open:border-brand';
 
 const STATUS_TONE: Record<GroupStatus, 'neutral' | 'warning' | 'success' | 'danger'> = { draft: 'neutral', submitted: 'warning', approved: 'success', returned: 'danger' };
 
@@ -112,7 +109,6 @@ const Promotions = () => {
         columns={columns}
         rows={shownRows}
         rowKey={(r) => r.psk}
-        striped
         wrapHeaders
         centerHeaders
         centerCells
@@ -158,15 +154,6 @@ const Promotions = () => {
   };
 
   const proposed = rows.filter((r) => r.type !== 'none').length;
-  // Đang tải: 2 huy hiệu chờ (như khi có dữ liệu) để băng tiêu đề không cao thêm một dòng lúc dữ liệu về (điện thoại).
-  const badges: PageBannerBadge[] = !group
-    ? !data
-      ? [{ label: t('status.draft'), value: '', loading: true }, { label: t('banner.proposed'), value: '', loading: true }]
-      : [{ label: t('status.draft'), value: '' }]
-    : [
-        { label: t(`status.${status}`), value: status === 'draft' && isManager ? t('banner.deadline', { date: formatSlashDate(data!.period.deadline) }) : group.name, dot: status !== 'approved' },
-        { label: t('banner.proposed'), value: t('banner.proposedValue', { count: proposed, total: group.headcount }) },
-      ];
   const month = data ? formatSlashMonth(data.period.month) : '';
   const approvedGroups = data?.groups.filter((g) => g.status === 'approved').length ?? 0;
   const showGroupPicker = !!data && (!isManager || data.groups.length > 1);
@@ -182,208 +169,40 @@ const Promotions = () => {
   })();
   const issueText = t('issues', { count: issues.size });
 
-  // Thanh trên hiện đợt xét của màn này ("Đợt 10/2026") thay cho quý hiện tại; rời trang thì trả lại.
-  const setPeriodLabel = usePagePeriodStore((s) => s.setLabel);
-  const periodLabel = month ? t('common:roundLabel', { month }) : null;
-  useEffect(() => {
-    setPeriodLabel(periodLabel);
-    return () => setPeriodLabel(null);
-  }, [periodLabel, setPeriodLabel]);
-
   const submitButton = (
-    <Button size="lg" className="px-3.5" onClick={() => setConfirm('submit')} disabled={!orgReady || issues.size > 0 || busy}>
+    <Button size="xl" onClick={() => setConfirm('submit')} disabled={!orgReady || issues.size > 0 || busy}>
       {!orgReady && <Lock aria-hidden="true" />}
       {t('submit')}
     </Button>
   );
 
   return (
-    <PageShell className="gap-3 lg:px-5 lg:pt-3 lg:pb-4">
-      <PageBanner
-        icon={<TrendingUp />}
-        // Đang tải: giữ đúng câu tiêu đề/phụ đề (ngày tạm "··/····") để băng tiêu đề cao như lúc có dữ liệu.
-        title={t('banner.title', { month: data ? month : '··/····' })}
-        subtitle={t('banner.subtitle', { date: data ? formatSlashDate(data.period.effectiveDate) : '····/··/··' })}
-        badges={badges}
-        loadingLabel={t('common:loading')}
-        compact
-      />
-
-      <GuideStrip />
-
-      <div className="flex flex-none flex-wrap items-center gap-2">
-        {/* Đang tải: giữ chỗ cho ô chọn nhóm / hạn mức / sơ đồ tổ chức để thanh công cụ không bật cao lên khi dữ liệu về. */}
-        {isPending && !isManager && <span aria-hidden="true" className="h-9 w-80 flex-none animate-pulse rounded-lg bg-muted max-sm:h-[50px] max-sm:w-full" />}
-        {showGroupPicker && (
-          <div className="flex items-center gap-2.5 max-sm:w-full">
-            <span className="flex flex-none flex-col gap-px max-sm:max-w-28">
-              <span className="text-xs font-medium">{t('groupPicker.label')}</span>
-              <span className="text-[11px] text-muted-foreground">{t('groupPicker.sub')}</span>
-            </span>
-            <Popover open={menu === 'group'} onOpenChange={(o) => setMenu(o ? 'group' : null)}>
-              <PopoverTrigger aria-label={t('groupPicker.label')} className={cn(triggerClass, 'max-w-72 min-w-48 font-semibold max-sm:min-w-0 max-sm:max-w-none max-sm:flex-1')}>
-                <span className="min-w-0 truncate">{group?.name}</span>
-                {group && <Pill tone={STATUS_TONE[status]} className="ml-auto">{t(`status.${status}`)}</Pill>}
-                <ChevronDown aria-hidden="true" className={cn('size-3.5 flex-none opacity-60', !group && 'ml-auto')} />
-              </PopoverTrigger>
-              <PopoverContent className="min-w-72 p-1" onKeyDown={onListKeyDown}>
-                {/* Số nhóm đã duyệt nằm trong menu (thanh công cụ phải gọn 2 dòng ở 1366px). */}
-                {!isManager && <p className="m-0 px-2.5 pt-1.5 pb-1 text-[11px] font-medium text-muted-foreground tabular-nums">{t('groupPicker.approvedCount', { approved: approvedGroups, total: data.groups.length })}</p>}
-                <div role="listbox" aria-label={t('groupPicker.label')} className="flex flex-col gap-0.5 overflow-y-auto">
-                  {data.groups.map((g) => {
-                    const sel = g.id === group?.id;
-                    const pick = () => {
-                      setGroupId(g.id);
-                      setUnit(null);
-                      setMenu(null);
-                    };
-                    return (
-                      <div key={g.id} role="option" aria-selected={sel} tabIndex={-1} onClick={pick} onKeyDown={(e) => e.key === 'Enter' && pick()} className={cn(optionClass, sel && 'bg-accent text-accent-foreground')}>
-                        <span className="flex flex-col gap-px">
-                          <span className="font-medium">{g.name}</span>
-                          <span className="text-[11px] text-muted-foreground tabular-nums">{t('groupPicker.option', { headcount: g.headcount, proposed: g.proposed })}</span>
-                        </span>
-                        <span className="flex items-center gap-1.5">
-                          <Pill tone={STATUS_TONE[g.status]}>{t(`status.${g.status}`)}</Pill>
-                          <Check aria-hidden="true" className={cn('size-3.5 flex-none text-brand-text', !sel && 'invisible')} />
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-                {total && (
-                  <div className="mt-0.5 flex items-start justify-between gap-3 border-t border-border px-2.5 pt-2 pb-1.5 text-xs">
-                    <span className="flex flex-col gap-px">
-                      <span className="font-semibold">{t('groupPicker.total.label')}</span>
-                      <span className="text-[11px] text-muted-foreground">{t('groupPicker.total.sub')}</span>
-                    </span>
-                    <span className="flex flex-col items-end gap-px whitespace-nowrap text-text-secondary tabular-nums">
-                      <span>{t('groupPicker.total.promotion', { count: total.promotions, base: total.headcount, percent: formatPercent(total.promotionPercent, 1) })}</span>
-                      <span>{t('groupPicker.total.raise', { count: total.raises, base: total.headcount, percent: formatPercent(total.raisePercent, 1) })}</span>
-                    </span>
-                  </div>
-                )}
-              </PopoverContent>
-            </Popover>
+    <PageShell className="af-page">
+      <PageHero
+        title={<Trans t={t} i18nKey="title" components={{ b: <b /> }} />}
+        loading={!data}
+        tag={month ? t('common:roundLabel', { month }) : undefined}
+        state={group ? { label: t(`status.${status}`), tone: STATUS_TONE[status] } : undefined}
+        facts={
+          data && [
+            { icon: FileText, text: t('hero.name') },
+            { icon: CalendarDays, text: t('hero.effective', { date: formatSlashDate(data.period.effectiveDate) }) },
+            ...(status === 'draft' && isManager ? [{ icon: Clock, text: t('hero.deadline', { date: formatSlashDate(data.period.deadline) }) }] : []),
+          ]
+        }
+      >
+        {group && (
+          <div className="af-progress">
+            <span>{group.name}</span>
+            <div>
+              <span>{t('hero.proposed')}</span>
+              <b className="tabular-nums">{t('hero.proposedValue', { count: proposed, total: group.headcount })}</b>
+            </div>
           </div>
         )}
-        {isManager && (
-          <Popover open={menu === 'unit'} onOpenChange={(o) => setMenu(o ? 'unit' : null)}>
-            <PopoverTrigger aria-label={t('unitFilter')} disabled={!data?.units.length} className={cn(triggerClass, 'w-43')}>
-              <span className="font-normal text-muted-foreground">{t('unitLabel')}</span>
-              <span className="min-w-0 truncate">{unit ?? t('allUnits')}</span>
-              <ChevronDown aria-hidden="true" className="ml-auto size-3.5 flex-none opacity-60" />
-            </PopoverTrigger>
-            <PopoverContent className="min-w-43 p-1" onKeyDown={onListKeyDown}>
-              <div role="listbox" aria-label={t('unitFilter')} className="flex flex-col gap-0.5 overflow-y-auto">
-                {[null, ...(data?.units ?? [])].map((u) => {
-                  const sel = u === unit;
-                  const pick = () => {
-                    setUnit(u);
-                    setMenu(null);
-                  };
-                  return (
-                    <div key={u ?? 'all'} role="option" aria-selected={sel} tabIndex={-1} onClick={pick} onKeyDown={(e) => e.key === 'Enter' && pick()} className={cn(optionClass, sel && 'bg-accent text-accent-foreground')}>
-                      <span>{u ?? t('allUnits')}</span>
-                      <span className="text-[11px] text-muted-foreground tabular-nums">{u ? rows.filter((r) => r.unit === u).length : rows.length}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </PopoverContent>
-          </Popover>
-        )}
-        <div className="w-full sm:w-48">
-          <Input ref={searchRef} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('searchPlaceholder')} aria-label={t('search')} startIcon={<Search />} className="h-9 pl-9 text-[13px]" />
-        </div>
-        {/* Hạn mức theo nhóm, cập nhật mỗi lần chọn; vượt thì cảnh báo màu cam, không chặn gửi (HEADCOUNT_RULES.mode). */}
-        {/* Tooltip: "Headcount budget" nguyên văn file; vượt hạn mức thêm dòng cảnh báo. */}
-        {/* Điện thoại: 3 hạn mức nằm một hàng cuộn ngang (tràn sát mép màn hình); từ sm xếp chung hàng công cụ như cũ. */}
-        <div className="flex w-[calc(100%+2rem)] -mx-4 gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:contents">
-        {isPending && [0, 1, 2].map((i) => <span key={i} aria-hidden="true" className="h-9 flex-none animate-pulse rounded-lg bg-muted w-40" />)}
-        {meters.map((m) => {
-          const limit = formatPercent(m.limit);
-          const value = t('meters.value', { count: m.count, base: m.base, percent: formatPercent(m.percent, 1) });
-          const budget = t(m.key === 'promotion' ? 'meters.budget.promotion' : 'meters.budget.raise');
-          const over = m.over ? t('meters.over', { limit }) : '';
-          return (
-            <Tooltip
-              key={m.key}
-              side="top"
-              sideOffset={6}
-              content={
-                <span className="flex max-w-75 flex-col gap-0.5 text-left whitespace-normal">
-                  <span className="font-semibold">{t('meters.budget.title')}</span>
-                  <span>{budget}</span>
-                  {over && <span className="mt-1">{over}</span>}
-                </span>
-              }
-            >
-              <div
-                tabIndex={0}
-                aria-label={[`${t(`meters.${m.key}`)} ${value} ${t('meters.limit', { limit })}`, t('meters.budget.title'), budget, over].filter(Boolean).join('. ')}
-                className={cn(
-                  'flex h-9 flex-none cursor-help items-center gap-1.5 rounded-lg border px-2 text-xs whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                  m.over ? 'border-warning-text bg-warning-soft' : 'border-border bg-card'
-                )}
-              >
-                {m.over && <TriangleAlert aria-hidden="true" className="size-3.5 text-warning-text" strokeWidth={2.2} />}
-                <span aria-hidden="true" className="font-medium">{t(`meters.${m.key}`)}</span>
-                <span aria-hidden="true" className={cn('font-semibold tabular-nums', m.over ? 'text-warning-text' : 'text-foreground')}>
-                  {value}
-                </span>
-                <span aria-hidden="true" className="text-muted-foreground tabular-nums">{t('meters.limit', { limit })}</span>
-              </div>
-            </Tooltip>
-          );
-        })}
-        </div>
+      </PageHero>
 
-        {isPending && <span aria-hidden="true" className="h-9 flex-none animate-pulse rounded-lg bg-muted w-44" />}
-        {group && <OrgChartButton group={group} editable={isManager && editor} />}
-
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          {issues.size > 0 &&
-            (issueDetail ? (
-              <Tooltip content={issueDetail} side="top" sideOffset={6}>
-                <span tabIndex={0} aria-label={`${issueText}: ${issueDetail}`} className="flex cursor-help items-center gap-1 rounded-sm text-[13px] font-medium text-danger-text outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
-                  <TriangleAlert aria-hidden="true" className="size-3.5" strokeWidth={2.2} />
-                  {issueText}
-                </span>
-              </Tooltip>
-            ) : (
-              <span className="text-[13px] font-medium text-danger-text">{issueText}</span>
-            ))}
-          {editor && (
-            <>
-              {group?.savedAt && !Object.keys(edits).length && <span className="text-[13px] text-muted-foreground">{t('savedAt', { time: formatTime(group.savedAt) })}</span>}
-              <Button variant="outline" size="lg" className="px-3.5" onClick={saveDraft} disabled={!Object.keys(edits).length || busy}>
-                {save.isPending ? t('saving') : isManager ? t('saveDraft') : t('save')}
-              </Button>
-              {isManager &&
-                (orgReady ? (
-                  submitButton
-                ) : (
-                  <Tooltip content={t('submitBlocked')} side="top" sideOffset={6}>
-                    <span tabIndex={0} className="inline-flex cursor-not-allowed rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-                      {submitButton}
-                    </span>
-                  </Tooltip>
-                ))}
-              {actsAsBoard(user.role) && status === 'submitted' && (
-                <>
-                  <Button variant="outline" size="lg" className="px-3.5" onClick={() => setConfirm('return')} disabled={busy}>
-                    {t('return')}
-                  </Button>
-                  <Button size="lg" className="px-3.5" onClick={() => setConfirm('approve')} disabled={issues.size > 0 || busy}>
-                    {t('approve')}
-                  </Button>
-                </>
-              )}
-            </>
-          )}
-        </div>
-      </div>
+      <GuideStrip />
 
       {isManager && status === 'returned' && group?.returnReason && (
         <FormAlert tone="warning" className="flex-none">
@@ -400,23 +219,197 @@ const Promotions = () => {
         </FormAlert>
       ) : (
         // Bảng cao vừa đủ số dòng, tối đa bằng phần còn lại của màn hình; chỉ bảng cuộn (trang không cuộn).
-        <TableCard fit>
-          <TableCardBody className="flex flex-col">
-            {isPending || !grid ? (
-              <TableSkeleton label={t('common:loading')} />
-            ) : (
-              grid
+        <TableCard fit minRows={4}>
+          <div className={cn('af-toolbar', showGroupPicker && isManager && 'af-toolbar-long')}>
+            <div className="af-heading">
+              <h2>
+                {t('list')}
+                {data && <span className="af-count tabular-nums">{visible.length}</span>}
+              </h2>
+              {showGroupPicker && (
+                <small>
+                  {t('groupPicker.label')} · {t('groupPicker.sub')}
+                </small>
+              )}
+            </div>
+            <div className="af-search">
+              <Input ref={searchRef} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('searchPlaceholder')} aria-label={t('search')} startIcon={<Search />} />
+            </div>
+            {showGroupPicker && (
+              <Popover open={menu === 'group'} onOpenChange={(o) => setMenu(o ? 'group' : null)}>
+                <PopoverTrigger aria-label={t('groupPicker.label')} className="af-select pr-group">
+                  <span>{group?.name}</span>
+                  {group && <Pill tone={STATUS_TONE[status]}>{t(`status.${status}`)}</Pill>}
+                  <ChevronDown aria-hidden="true" />
+                </PopoverTrigger>
+                <PopoverContent className="min-w-72 p-1" onKeyDown={onListKeyDown}>
+                  {/* Số nhóm đã duyệt nằm trong menu (thanh công cụ phải gọn 2 dòng ở 1366px). */}
+                  {!isManager && <p className="m-0 px-2.5 pt-1.5 pb-1 text-[11px] font-medium text-muted-foreground tabular-nums">{t('groupPicker.approvedCount', { approved: approvedGroups, total: data.groups.length })}</p>}
+                  <div role="listbox" aria-label={t('groupPicker.label')} className="flex flex-col gap-0.5 overflow-y-auto">
+                    {data.groups.map((g) => {
+                      const sel = g.id === group?.id;
+                      const pick = () => {
+                        setGroupId(g.id);
+                        setUnit(null);
+                        setMenu(null);
+                      };
+                      return (
+                        <div key={g.id} role="option" aria-selected={sel} tabIndex={-1} onClick={pick} onKeyDown={(e) => e.key === 'Enter' && pick()} className={cn(optionClass, sel && 'bg-accent text-accent-foreground')}>
+                          <span className="flex flex-col gap-px">
+                            <span className="font-medium">{g.name}</span>
+                            <span className="text-[11px] text-muted-foreground tabular-nums">{t('groupPicker.option', { headcount: g.headcount, proposed: g.proposed })}</span>
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <Pill tone={STATUS_TONE[g.status]}>{t(`status.${g.status}`)}</Pill>
+                            <Check aria-hidden="true" className={cn('size-3.5 flex-none text-brand-text', !sel && 'invisible')} />
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {total && (
+                    <div className="mt-0.5 flex items-start justify-between gap-3 border-t border-border px-2.5 pt-2 pb-1.5 text-xs">
+                      <span className="flex flex-col gap-px">
+                        <span className="font-semibold">{t('groupPicker.total.label')}</span>
+                        <span className="text-[11px] text-muted-foreground">{t('groupPicker.total.sub')}</span>
+                      </span>
+                      <span className="flex flex-col items-end gap-px whitespace-nowrap text-text-secondary tabular-nums">
+                        <span>{t('groupPicker.total.promotion', { count: total.promotions, base: total.headcount, percent: formatPercent(total.promotionPercent, 1) })}</span>
+                        <span>{t('groupPicker.total.raise', { count: total.raises, base: total.headcount, percent: formatPercent(total.raisePercent, 1) })}</span>
+                      </span>
+                    </div>
+                  )}
+                </PopoverContent>
+              </Popover>
             )}
+            {isManager && (
+              <Popover open={menu === 'unit'} onOpenChange={(o) => setMenu(o ? 'unit' : null)}>
+                <PopoverTrigger aria-label={t('unitFilter')} disabled={!data?.units.length} className="af-select">
+                  <span>
+                    {t('unitLabel')} {unit ?? t('allUnits')}
+                  </span>
+                  <ChevronDown aria-hidden="true" />
+                </PopoverTrigger>
+                <PopoverContent className="min-w-43 p-1" onKeyDown={onListKeyDown}>
+                  <div role="listbox" aria-label={t('unitFilter')} className="flex flex-col gap-0.5 overflow-y-auto">
+                    {[null, ...(data?.units ?? [])].map((u) => {
+                      const sel = u === unit;
+                      const pick = () => {
+                        setUnit(u);
+                        setMenu(null);
+                      };
+                      return (
+                        <div key={u ?? 'all'} role="option" aria-selected={sel} tabIndex={-1} onClick={pick} onKeyDown={(e) => e.key === 'Enter' && pick()} className={cn(optionClass, sel && 'bg-accent text-accent-foreground')}>
+                          <span>{u ?? t('allUnits')}</span>
+                          <span className="text-[11px] text-muted-foreground tabular-nums">{u ? rows.filter((r) => r.unit === u).length : rows.length}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </PopoverContent>
+              </Popover>
+            )}
+            {group && <OrgChartButton group={group} editable={isManager && editor} />}
+          </div>
+          <TableCardBody className="flex flex-col border-t border-border">
+            {isPending || !grid ? <TableSkeleton label={t('common:loading')} /> : grid}
           </TableCardBody>
           {/* CQ chỉ thấy cột 1–19: chú thích phần còn lại do bộ phận khác xử lý. */}
           {isManager && !isPending && (
-            <p className="flex flex-none items-center gap-1.5 border-t border-border px-3 py-2 text-[11px] text-muted-foreground">
+            <p className="flex flex-none items-center gap-1.5 border-t border-border px-(--af-edge) py-2 text-xs text-muted-foreground">
               <Lock aria-hidden="true" className="size-3" />
               {t('cqFootnote')}
             </p>
           )}
         </TableCard>
       )}
+
+      {/* Thanh dưới bảng: việc cần xử lý + hạn mức bên trái, nút lưu / gửi / duyệt bên phải. */}
+      <footer className="af-foot">
+        <div className="af-rules">
+          {issues.size > 0 ? (
+            issueDetail ? (
+              <Tooltip content={issueDetail} side="top" sideOffset={6}>
+                <span tabIndex={0} aria-label={`${issueText}: ${issueDetail}`} className="af-rules-warn">
+                  <TriangleAlert aria-hidden="true" />
+                  {issueText}
+                </span>
+              </Tooltip>
+            ) : (
+              <span className="af-rules-warn">
+                <TriangleAlert aria-hidden="true" />
+                {issueText}
+              </span>
+            )
+          ) : (
+            <span>
+              <Info aria-hidden="true" />
+              {t('meters.budget.title')}
+            </span>
+          )}
+          {/* Hạn mức theo nhóm, cập nhật mỗi lần chọn; vượt thì cảnh báo màu cam, không chặn gửi (HEADCOUNT_RULES.mode). */}
+          {/* Tooltip: "Headcount budget" nguyên văn file; vượt hạn mức thêm dòng cảnh báo. */}
+          {meters.map((m) => {
+            const limit = formatPercent(m.limit);
+            const value = t('meters.value', { count: m.count, base: m.base, percent: formatPercent(m.percent, 1) });
+            const budget = t(m.key === 'promotion' ? 'meters.budget.promotion' : 'meters.budget.raise');
+            const over = m.over ? t('meters.over', { limit }) : '';
+            return (
+              <Tooltip
+                key={m.key}
+                side="top"
+                sideOffset={6}
+                content={
+                  <span className="flex max-w-75 flex-col gap-0.5 text-left whitespace-normal">
+                    <span className="font-semibold">{t('meters.budget.title')}</span>
+                    <span>{budget}</span>
+                    {over && <span className="mt-1">{over}</span>}
+                  </span>
+                }
+              >
+                <span
+                  tabIndex={0}
+                  aria-label={[`${t(`meters.${m.key}`)} ${value} ${t('meters.limit', { limit })}`, t('meters.budget.title'), budget, over].filter(Boolean).join('. ')}
+                  className={cn('tabular-nums', m.over && 'af-over')}
+                >
+                  {m.over && <TriangleAlert aria-hidden="true" className="size-4" />}
+                  <span aria-hidden="true">
+                    {t(`meters.${m.key}`)} <b>{value}</b> {t('meters.limit', { limit })}
+                  </span>
+                </span>
+              </Tooltip>
+            );
+          })}
+        </div>
+        {editor && (
+          <div className="af-actions">
+            {group?.savedAt && !Object.keys(edits).length && <span className="af-soft">{t('savedAt', { time: formatTime(group.savedAt) })}</span>}
+            <Button variant="outline" size="xl" onClick={saveDraft} disabled={!Object.keys(edits).length || busy}>
+              {save.isPending ? t('saving') : isManager ? t('saveDraft') : t('save')}
+            </Button>
+            {isManager &&
+              (orgReady ? (
+                submitButton
+              ) : (
+                <Tooltip content={t('submitBlocked')} side="top" sideOffset={6}>
+                  <span tabIndex={0} className="af-locked">
+                    {submitButton}
+                  </span>
+                </Tooltip>
+              ))}
+            {actsAsBoard(user.role) && status === 'submitted' && (
+              <>
+                <Button variant="outline" size="xl" onClick={() => setConfirm('return')} disabled={busy}>
+                  {t('return')}
+                </Button>
+                <Button size="xl" onClick={() => setConfirm('approve')} disabled={issues.size > 0 || busy}>
+                  {t('approve')}
+                </Button>
+              </>
+            )}
+          </div>
+        )}
+      </footer>
 
       <ConfirmDialog
         open={confirm !== null}

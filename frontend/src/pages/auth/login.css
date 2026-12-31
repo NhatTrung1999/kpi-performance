@@ -1,0 +1,655 @@
+/*
+ * Trang đăng nhập (Login.tsx + components/auth/login-form.tsx), dựng theo trang "Theo ảnh của bạn" trên Claude Design.
+ * Mọi màu riêng của trang nằm ở các biến bên dưới; giao diện tối chỉ đổi biến. Ba cỡ màn hình:
+ * từ 1180px (đủ hình + chữ + thanh giờ), 760–1179px (chỉ thẻ đăng nhập ở giữa), dưới 760px (điện thoại, xếp dọc).
+ */
+.lp {
+  --lp-blue-1: #2f8bfb; /* nút chính và logo */
+  --lp-blue-2: #0b5be6;
+  --brand-from: var(--lp-blue-1);
+  --brand-to: var(--lp-blue-2);
+  --lp-ink: #0b1540;
+  --lp-ink-2: #27346b;
+  --lp-ink-soft: #5c6587;
+  --lp-link: #1268f3;
+  /* Nền và hình minh họa (login-scene.tsx) */
+  --lp-bg-0: #f3f8ff;
+  --lp-bg-1: #f8fafe;
+  --lp-glow: #8cc0fd;
+  --lp-ring-1: #8ec3fd;
+  --lp-ring-2: #5fa8fc;
+  --lp-ring-3: #a9d0fd;
+  --lp-desk-1: #dbe7fe;
+  --lp-desk-2: #f4f8ff;
+  --lp-wave-1: #a3cffd;
+  --lp-wave-2: #6cb0fd;
+  --lp-light: #ffffff;
+  --lp-shade: #4a78e0;
+  --lp-column: #7db4fb;
+  /* Thanh giờ, ô nhập */
+  --lp-glass: rgb(255 255 255 / 0.62);
+  --lp-glass-border: rgb(255 255 255 / 0.85);
+  --lp-field-border: #cfd6e8;
+  --lp-icon-bg: #edf3ff;
+
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--lp-bg-0);
+  color: var(--lp-ink);
+  font-family: var(--font-sans);
+}
+.dark .lp {
+  --card: #111c40;
+  --lp-ink: #f3f7ff;
+  --lp-ink-2: #c9d6f6;
+  --lp-ink-soft: #a5b2d4;
+  --lp-link: #6aa8ff;
+  --lp-bg-0: #0a1330;
+  --lp-bg-1: #0c1738;
+  --lp-glow: #1c4da6;
+  --lp-ring-1: #1d4f9f;
+  --lp-ring-2: #2c6fd3;
+  --lp-ring-3: #173c80;
+  --lp-desk-1: #1a2f66;
+  --lp-desk-2: #0f1d45;
+  --lp-wave-1: #17408c;
+  --lp-wave-2: #1f5abb;
+  --lp-light: #8fb8ff;
+  --lp-shade: #020617;
+  --lp-column: #2b63bd;
+  --lp-glass: rgb(20 34 76 / 0.72);
+  --lp-glass-border: rgb(150 185 255 / 0.2);
+  --lp-field-border: rgb(160 185 240 / 0.32);
+  --lp-icon-bg: rgb(90 150 255 / 0.16);
+}
+
+/* ----- Nền và hình minh họa: giữ tỉ lệ 1672×941 của ảnh mẫu, luôn phủ kín cửa sổ (fixed: trang dài hơn cửa sổ vẫn kín nền) ----- */
+.lp-scene {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: calc(max(100vw, 100vh * 1672 / 941) + 4px); /* +4px: số lẻ làm hở 1px ở mép */
+  aspect-ratio: 1672 / 941;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.lp-scene svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lp-shade {
+  fill: var(--lp-shade);
+}
+.lp-scene img {
+  position: absolute;
+  left: 28.11%;
+  top: 20.19%;
+  width: 36.3%;
+  height: auto;
+}
+
+/* ----- Logo và chữ bên trái ----- */
+.lp-brand {
+  position: absolute;
+  z-index: 2;
+  left: 4.72vw;
+  top: 5vh;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.lp-logo {
+  display: grid;
+  flex: none;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  border-radius: 17px;
+  background: linear-gradient(135deg, var(--lp-blue-1), var(--lp-blue-2));
+  box-shadow: 0 8px 18px -8px rgb(11 91 230 / 0.55);
+}
+.lp-logo svg {
+  width: 64%;
+  height: 64%;
+}
+.lp-headline {
+  position: absolute;
+  z-index: 1;
+  left: 4.72vw;
+  top: 46%;
+  transform: translateY(-50%);
+  letter-spacing: -0.035em;
+}
+.lp-headline > span {
+  display: block;
+}
+.lp-line-1 {
+  font-size: clamp(38px, 3.75vw, 76px);
+  line-height: 1.2;
+  font-weight: 700;
+}
+.lp-line-2 {
+  font-size: clamp(44px, 4.4vw, 88px);
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--lp-link);
+}
+.lp-line-3 {
+  margin-top: 0.12em;
+  font-size: clamp(25px, 2.45vw, 50px);
+  line-height: 1.35;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  color: var(--lp-ink-2);
+}
+/* Tiếng Anh dài hơn nên chữ nhỏ hơn một bậc. */
+.lp-headline[lang="en"] .lp-line-1 {
+  font-size: clamp(32px, 3.15vw, 64px);
+}
+.lp-headline[lang="en"] .lp-line-2 {
+  font-size: clamp(38px, 3.8vw, 76px);
+}
+.lp-underline {
+  width: 76px;
+  height: 6px;
+  margin-top: 24px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, var(--lp-blue-2), #63aeff);
+}
+
+/* ----- Góc phải: sáng/tối và ngôn ngữ ----- */
+.lp-corner {
+  position: absolute;
+  z-index: 3;
+  right: 3.3vw;
+  top: 4.4vh;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.lp-theme {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--lp-ink);
+  box-shadow: 0 8px 22px -10px rgb(40 80 180 / 0.35);
+  cursor: pointer;
+}
+/* LanguageSwitch dùng chung: chỉ đổi cỡ và màu (viền cùng màu nền để nút đang chọn lùi vào 4px như thiết kế). */
+.lp-corner [role="group"] {
+  --switch-active: var(--lp-icon-bg);
+  --switch-active-foreground: var(--lp-link);
+  height: 44px;
+  border: 2px solid var(--card);
+  background: var(--card);
+  box-shadow: 0 8px 22px -10px rgb(40 80 180 / 0.35);
+}
+.lp-corner [role="group"] > span {
+  box-shadow: none;
+}
+.lp-corner [role="group"] button {
+  min-width: 46px;
+  padding: 0 6px;
+  font-size: 15px;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.lp-corner [role="group"] button[aria-pressed="false"] {
+  color: var(--lp-ink-soft);
+}
+:is(.lp-theme, .lp-eye, .lp-more, .lp-corner [role="group"] button):focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* ----- Thẻ đăng nhập ----- */
+.lp-main {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 100px 3.3vw 64px;
+}
+.lp-card {
+  width: 464px;
+  padding: 36px 40px 28px;
+  border-radius: 30px;
+  background: var(--card);
+  box-shadow: 0 30px 70px -28px rgb(38 82 190 / 0.42), 0 4px 14px -6px rgb(38 82 190 / 0.14);
+}
+.lp-card .lp-logo {
+  width: 72px;
+  height: 72px;
+  border-radius: 23px;
+}
+.lp-card h1 {
+  margin: 20px 0 6px;
+  font-size: 29px;
+  line-height: 38px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.lp-sub {
+  margin-bottom: 24px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--lp-ink-soft);
+}
+.lp-group + .lp-group {
+  margin-top: 16px;
+}
+.lp-field {
+  position: relative;
+}
+.lp-field [data-slot="input"] {
+  height: 56px;
+  padding-left: 62px;
+  border-color: var(--lp-field-border);
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--lp-ink);
+  font-size: 16px;
+}
+.lp-field [data-slot="input"]::placeholder {
+  color: var(--lp-ink-soft);
+  opacity: 1;
+}
+.lp-field [data-slot="input"]:focus-visible {
+  border-color: var(--brand);
+}
+.lp-field [data-slot="input"][aria-invalid="true"] {
+  border-color: var(--danger-text);
+}
+.lp-field:has(.lp-eye) [data-slot="input"] {
+  padding-right: 56px;
+}
+.lp-icon {
+  position: absolute;
+  z-index: 1;
+  left: 9px;
+  top: 9px;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--lp-icon-bg);
+  color: var(--lp-link);
+  pointer-events: none;
+}
+.lp-eye {
+  position: absolute;
+  z-index: 1;
+  right: 6px;
+  top: 6px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 15px;
+  color: var(--lp-ink-soft);
+  cursor: pointer;
+}
+.lp-eye:hover {
+  color: var(--lp-ink);
+}
+.lp-error,
+.lp-caps {
+  margin: 6px 0 0 4px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.lp-error {
+  color: var(--danger-text);
+}
+.lp-caps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--warning-text);
+}
+.lp-remember {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 24px;
+  margin: 18px 0;
+}
+.lp-remember label {
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 400;
+  color: var(--lp-ink);
+  cursor: pointer;
+}
+.lp-remember [data-slot="checkbox"] {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+}
+.lp-remember [data-slot="checkbox"]:not([data-checked]) {
+  border-color: var(--border-strong);
+}
+.lp-card .lp-submit {
+  position: relative;
+  width: 100%;
+  height: 60px;
+  border-radius: 22px;
+  font-size: 18px;
+  font-weight: 700;
+}
+.lp-arrow {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.18);
+  transform: translateY(-50%);
+}
+.lp-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: -0.012em;
+  color: var(--lp-ink-soft);
+}
+.lp-note svg {
+  flex: none;
+}
+
+/* ----- Thanh giờ và thông báo (chưa có thông báo thì thanh co lại vừa phần giờ) ----- */
+.lp-status {
+  position: absolute;
+  z-index: 2;
+  left: 4.5vw;
+  bottom: 8vh;
+  display: flex;
+  min-height: 70px;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 28px 12px 20px;
+  border: 1px solid var(--lp-glass-border);
+  border-radius: 999px;
+  background: var(--lp-glass);
+  box-shadow: 0 16px 36px -20px rgb(38 82 190 / 0.45);
+}
+.lp-status[data-news] {
+  width: min(672px, 47vw);
+  padding-right: 20px;
+}
+.lp-clock-icon {
+  display: grid;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--lp-link);
+}
+.lp-time {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.lp-time small {
+  font-size: 14px;
+  font-weight: 500;
+}
+.lp-date {
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--lp-ink-2);
+  white-space: nowrap;
+}
+.lp-divider {
+  flex: none;
+  width: 1px;
+  height: 34px;
+  margin: 0 clamp(2px, 0.8vw, 14px);
+  background: currentColor;
+  opacity: 0.28;
+}
+.lp-horn {
+  flex: none;
+  color: var(--lp-link);
+}
+.lp-news {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.lp-more {
+  display: grid;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lp-blue-1) 24%, transparent);
+  color: var(--lp-link);
+  cursor: pointer;
+}
+.lp-phone-art {
+  display: none;
+}
+
+/* ----- Màn hình thấp (laptop 768px): thu gọn thẻ cho vừa, không phải cuộn ----- */
+@media (max-height: 779px) and (min-width: 760px) {
+  .lp-main {
+    padding: 84px 3.3vw 20px;
+  }
+  .lp-card {
+    padding: 26px 36px 20px;
+  }
+  .lp-card .lp-logo {
+    width: 56px;
+    height: 56px;
+    border-radius: 18px;
+  }
+  .lp-card h1 {
+    margin-top: 14px;
+    font-size: 26px;
+    line-height: 34px;
+  }
+  .lp-sub {
+    margin-bottom: 18px;
+  }
+  .lp-group + .lp-group {
+    margin-top: 12px;
+  }
+  .lp-remember {
+    margin: 12px 0;
+  }
+  .lp-note {
+    margin-top: 18px;
+    padding-top: 14px;
+  }
+  .lp-field [data-slot="input"] {
+    height: 52px;
+  }
+  .lp-icon {
+    top: 7px;
+  }
+  .lp-eye {
+    top: 4px;
+  }
+  .lp-corner {
+    top: 24px;
+  }
+}
+
+/* ----- Màn hình vừa (máy tính bảng): bỏ hình, chữ và thanh giờ, thẻ nằm giữa ----- */
+@media (max-width: 1179px) and (min-width: 760px) {
+  .lp-scene img,
+  .lp-shade,
+  .lp-headline,
+  .lp-status {
+    display: none;
+  }
+  .lp-main {
+    justify-content: center;
+  }
+}
+
+/* ----- Điện thoại ----- */
+@media (max-width: 759px) {
+  .lp {
+    display: flex;
+    flex-direction: column;
+    padding: 16px 16px 20px;
+  }
+  .lp-scene {
+    top: 0;
+    width: max(1640px, calc((100vh + 24px) * 1672 / 941));
+    transform: translate(-54%, -24px);
+  }
+  .lp-scene img,
+  .lp-shade,
+  .lp-headline {
+    display: none;
+  }
+  .lp-brand {
+    position: relative;
+    left: 0;
+    top: 0;
+    height: 44px;
+    gap: 10px;
+    font-size: 15px;
+    line-height: 18px;
+  }
+  .lp-brand .lp-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+  }
+  .lp-corner {
+    right: 16px;
+    top: 16px;
+    gap: 6px;
+  }
+  .lp-corner [role="group"] button {
+    min-width: 36px;
+    padding: 0 4px;
+    font-size: 13px;
+  }
+  .lp-phone-art {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 226px;
+    height: auto;
+    margin: 2px 0 -12px;
+    align-self: center;
+  }
+  .lp-main {
+    min-height: 0;
+    padding: 0;
+  }
+  .lp-card {
+    width: 100%;
+    padding: 24px 20px 18px;
+    border-radius: 26px;
+  }
+  .lp-card .lp-logo {
+    display: none;
+  }
+  .lp-card h1 {
+    margin: 0 0 4px;
+    font-size: 25px;
+    line-height: 32px;
+  }
+  .lp-sub {
+    margin-bottom: 18px;
+    font-size: 15px;
+    line-height: 22px;
+  }
+  .lp-group + .lp-group {
+    margin-top: 12px;
+  }
+  .lp-remember {
+    margin: 14px 0;
+  }
+  .lp-card .lp-submit {
+    height: 56px;
+  }
+  .lp-note {
+    margin-top: 18px;
+    padding-top: 14px;
+    font-size: 12.5px;
+    line-height: 18px;
+  }
+  .lp-status,
+  .lp-status[data-news] {
+    position: relative;
+    left: 0;
+    bottom: 0;
+    min-height: 64px;
+    margin-top: 14px;
+    padding: 10px 14px;
+    gap: 10px;
+    border-radius: 24px;
+  }
+  .lp-status[data-news] {
+    width: 100%;
+  }
+  .lp-status[data-news] .lp-clock-icon,
+  .lp-horn {
+    display: none;
+  }
+  .lp-time {
+    font-size: 16px;
+    line-height: 20px;
+  }
+  .lp-date {
+    font-size: 12px;
+    line-height: 18px;
+  }
+  .lp-status[data-news] .lp-date {
+    max-width: 104px;
+    white-space: normal;
+  }
+  .lp-divider {
+    margin: 0 4px;
+  }
+  .lp-news {
+    font-size: 14px;
+    line-height: 20px;
+  }
+}
+@media (max-width: 379px) {
+  .lp-brand > span:last-child {
+    width: 82px;
+    font-size: 14px;
+  }
+}

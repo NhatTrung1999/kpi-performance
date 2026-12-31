@@ -1,0 +1,343 @@
+/*
+ * Khung trang trong (MainLayout + components/common/Header.tsx), dựng theo trang "Đề xuất KPI" trên Claude Design:
+ * bảng màu + thanh menu trên đầu. Phần dùng chung trong trang (đầu trang, thẻ danh sách, thanh công cụ…) ở app-page.css.
+ * Lớp `af` nằm trên <html> (use-app-frame.ts) nên cả menu bật lên, hộp thoại, thông báo gắn vào body cũng theo màu này;
+ * trang đăng nhập không có lớp đó. Giao diện tối chỉ đổi biến.
+ * Ba cỡ: từ 1700px, 760–1699px (thu nhỏ đều), dưới 760px (điện thoại, menu xuống hàng thứ hai).
+ */
+.af {
+  --af-blue-1: #2f8bfb; /* gradient chính: logo, mục đang chọn, nút */
+  --af-blue-2: #0b5be6;
+  --af-ink: #0b1540;
+  --af-ink-2: #27346b;
+  --af-ink-soft: #5c6587;
+  --af-link: #1268f3;
+  --af-accent: #0b5be6; /* chữ xanh trên nền nhạt */
+  --af-card: #ffffff;
+  --af-line: #dce8f8; /* viền thẻ */
+  --af-line-strong: #c9daf2; /* viền ô nhập, vạch ngăn */
+  --af-rule: #e5ecf7; /* kẻ dòng trong bảng */
+  --af-head: #f3f7fd;
+  --af-foot: #f4f8ff;
+  --af-field: #fbfdff;
+  --af-red: #c52a40;
+  --af-red-soft: #ffe5e8;
+  --af-amber: #985800;
+  --af-amber-soft: #ffeed2;
+  --af-amber-faint: #fff7e8;
+  --af-gray: #475a7c;
+  --af-gray-soft: #ecf1f9;
+  --af-green: #047a55;
+  --af-green-soft: #d8f7ea;
+  --af-blue-soft: #e3f0ff;
+  --af-blue-faint: #eaf4ff;
+  --af-pick-1: #dcecff; /* dòng đang chọn */
+  --af-pick-2: #eff7ff;
+  --af-pick-line: #a9cdf8;
+  --af-shadow: rgb(38 82 190 / 0.5);
+  --af-gutter: 28px; /* lề trái/phải của mọi trang trong */
+  --af-edge: 26px; /* lề trong của thẻ danh sách */
+  /* Nền tranh (page-scene.tsx) và kính mờ trên nền tranh */
+  --af-bg-0: #eaf4ff;
+  --af-bg-1: #f1f6ff;
+  --af-glow: #8ec5ff;
+  --af-ring-1: #b5d9ff;
+  --af-ring-2: #86c0ff;
+  --af-wave-1: #b4d7ff;
+  --af-wave-2: #93c6ff;
+  --af-light: #ffffff;
+  --af-scene-line: rgb(255 255 255 / 0.7);
+  --af-arrow: rgb(255 255 255 / 0.42);
+  --af-shade: #4a78e0;
+  --af-glass: rgb(255 255 255 / 0.6);
+  --af-glass-line: rgb(255 255 255 / 0.85);
+}
+.dark.af {
+  --af-ink: #f3f7ff;
+  --af-ink-2: #c9d6f6;
+  --af-ink-soft: #a5b2d4;
+  --af-link: #6aa8ff;
+  --af-accent: #84b6ff;
+  --af-card: #111c40;
+  --af-line: rgb(150 185 255 / 0.16);
+  --af-line-strong: rgb(150 185 255 / 0.3);
+  --af-rule: rgb(150 185 255 / 0.12);
+  --af-head: #16234c;
+  --af-foot: #16234c;
+  --af-field: #0e1838;
+  --af-red: #ff8f9d;
+  --af-red-soft: rgb(255 100 120 / 0.17);
+  --af-amber: #ffc866;
+  --af-amber-soft: rgb(255 190 80 / 0.18);
+  --af-amber-faint: rgb(255 190 80 / 0.1);
+  --af-gray: #b9c6e4;
+  --af-gray-soft: rgb(150 180 240 / 0.15);
+  --af-green: #5fe0b2;
+  --af-green-soft: rgb(20 180 130 / 0.18);
+  --af-blue-soft: rgb(80 145 255 / 0.2);
+  --af-blue-faint: rgb(80 145 255 / 0.16);
+  --af-pick-1: #1f3d7c;
+  --af-pick-2: #182c5e;
+  --af-pick-line: rgb(120 175 255 / 0.5);
+  --af-shadow: rgb(0 0 0 / 0.6);
+  --af-bg-0: #0a1330;
+  --af-bg-1: #0b1534;
+  --af-glow: #1c4a9c;
+  --af-ring-1: #1a4288;
+  --af-ring-2: #255fbd;
+  --af-wave-1: #15366f;
+  --af-wave-2: #1b4a96;
+  --af-light: #8fb8ff;
+  --af-scene-line: rgb(160 195 255 / 0.22);
+  --af-arrow: rgb(140 180 255 / 0.14);
+  --af-shade: #020617;
+  --af-glass: rgb(20 34 76 / 0.72);
+  --af-glass-line: rgb(150 185 255 / 0.2);
+}
+/* Nối token dùng chung (index.css) sang bảng màu trên → nút, ô nhập, bảng, hộp thoại có sẵn tự đổi theo.
+   `html.af` để thắng `.dark` dù thứ tự nạp CSS thế nào. */
+html.af {
+  --page: var(--af-bg-0);
+  --foreground: var(--af-ink);
+  --card: var(--af-card);
+  --popover: var(--af-card);
+  --text-secondary: var(--af-ink-2);
+  --muted: var(--af-gray-soft);
+  --muted-foreground: var(--af-ink-soft);
+  --placeholder: var(--af-ink-soft);
+  --border: var(--af-line);
+  --border-strong: var(--af-line-strong);
+  --input: var(--af-line-strong);
+  --brand: var(--af-blue-1);
+  --brand-from: var(--af-blue-1);
+  --brand-to: var(--af-blue-2);
+  --brand-text: var(--af-accent);
+  --brand-text-hover: var(--af-link);
+  --primary: var(--af-blue-2);
+  --info: var(--af-accent);
+  --accent: var(--af-blue-soft);
+  --accent-foreground: var(--af-accent);
+  --secondary: var(--af-blue-faint);
+  --secondary-foreground: var(--af-accent);
+  --success-soft: var(--af-green-soft);
+  --success-text: var(--af-green);
+  --warning-soft: var(--af-amber-soft);
+  --warning-text: var(--af-amber);
+  --danger-soft: var(--af-red-soft);
+  --danger-text: var(--af-red);
+  --danger-border: #f8c4cc;
+  /* Nền trong bảng luôn đặc màu: ô dính (sticky) không được lộ nội dung cuộn phía sau. */
+  --grid-group-read: #eaf1fb;
+  --grid-head-read: var(--af-head);
+  --grid-group-input: #e3f0ff;
+  --grid-head-input: #eef6ff;
+  --grid-locked: #f1f5fb;
+  --grid-row-muted: #f1f5fb;
+  --grid-row-alt: #f8fbff;
+  --grid-row-hover: var(--af-head);
+  --grid-group-warn: #ffeed2;
+  --grid-head-warn: #fff7e8;
+  --grid-group-info: #e3f0ff;
+  --grid-head-info: #eff6ff;
+  --grid-group-salary: #ffe6b8;
+  --grid-head-salary: #fff3da;
+  --grid-group-success: #d8f7ea;
+  --grid-head-success: #eefbf5;
+  --grid-row-danger: #fff3f5;
+  --shadow-brand-value: 0 10px 18px -12px rgb(11 91 230 / 0.75);
+  --shadow-brand-hover-value: 0 14px 24px -12px rgb(11 91 230 / 0.8);
+}
+html.dark.af {
+  --danger-border: rgb(255 100 120 / 0.32);
+  --grid-group-read: #1b2a57;
+  --grid-group-input: #1e3366;
+  --grid-head-input: #172853;
+  --grid-locked: #1c284e;
+  --grid-row-muted: #1c284e;
+  --grid-row-alt: #162247;
+  --grid-group-warn: #3c3943;
+  --grid-head-warn: #292c42;
+  --grid-group-info: #1e3366;
+  --grid-head-info: #172853;
+  --grid-group-salary: #4f4644;
+  --grid-head-salary: #353442;
+  --grid-group-success: #12374c;
+  --grid-head-success: #112b47;
+  --grid-row-danger: #302547;
+}
+@media (max-width: 1699px) {
+  .af { --af-gutter: 20px; --af-edge: 18px; }
+}
+@media (max-width: 1365px) and (min-width: 1200px) {
+  .af { --af-edge: 14px; }
+}
+@media (max-width: 759px) {
+  .af { --af-gutter: 10px; }
+}
+/* Mọi trang trong thẳng mép với thanh menu. */
+.af [data-slot="page-shell"] {
+  padding-inline: var(--af-gutter);
+}
+
+/* ───────── Thanh menu trên đầu ───────── */
+.af-bar {
+  position: relative;
+  z-index: 20;
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 72px;
+  margin: 16px var(--af-gutter) 0;
+  padding: 0 24px 0 25px;
+  border: 1px solid var(--af-line);
+  border-radius: 25px;
+  background: var(--af-card);
+  color: var(--af-ink);
+  box-shadow: 0 16px 34px -24px var(--af-shadow);
+  font-size: 16px;
+  line-height: 22px;
+  letter-spacing: -0.012em;
+}
+.af-bar svg { flex: none; }
+.af-brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  font-size: 19px;
+  line-height: 24px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.af-logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--af-blue-1), var(--af-blue-2));
+  box-shadow: 0 8px 18px -8px rgb(11 91 230 / 0.55);
+}
+.af-logo svg { width: 64%; height: 64%; }
+.af-split {
+  flex: none;
+  width: 1px;
+  height: 34px;
+  margin: 0 34px 0 40px;
+  background: var(--af-line-strong);
+  opacity: 0.7;
+}
+.af-nav { display: flex; align-items: center; gap: 14px; }
+.af-nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 45px;
+  padding: 0 21px;
+  border-radius: 16px;
+  color: var(--af-ink-2);
+  font-weight: 500;
+  white-space: nowrap;
+  outline: none;
+  transition: background-color 0.15s ease-out;
+}
+.af-nav a:hover { background: var(--af-blue-faint); }
+.af-nav a:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+.af-nav a[aria-current="page"] {
+  background: linear-gradient(135deg, var(--af-blue-1), var(--af-blue-2));
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 10px 18px -12px rgb(11 91 230 / 0.75);
+}
+.af-nav svg { width: 22px; height: 22px; }
+
+.af-tools { margin-left: auto; padding-left: 12px; display: flex; align-items: center; gap: 16px; }
+.af-bar .af-theme,
+.af-bar .af-lang {
+  height: 43px;
+  border: 0;
+  background: var(--af-gray-soft);
+  box-shadow: inset 0 0 0 1px var(--af-line);
+}
+.af-bar .af-theme { width: 43px; color: var(--af-ink); }
+.af-bar .af-theme svg { width: 21px; height: 21px; }
+.af-bar .af-lang {
+  --switch-active: var(--af-card);
+  --switch-active-foreground: var(--af-link);
+  width: 160px;
+}
+.af-bar .af-lang button { min-width: 0; padding: 0; color: var(--af-ink-soft); font-size: 15px; }
+.af-bar .af-lang button[aria-pressed="true"] { color: var(--af-link); }
+.af-account {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: 6px;
+  padding-left: 24px;
+  border-left: 1px solid var(--af-line);
+  color: var(--af-ink-2);
+}
+.af-account button { cursor: pointer; }
+/* Bấm được cả mũi tên bên cạnh ảnh đại diện. */
+.af-account button::after { content: ""; position: absolute; inset: 0 -4px 0 20px; }
+.af-account svg { width: 18px; height: 18px; pointer-events: none; }
+.af-account [data-slot="avatar"] {
+  width: 43px;
+  height: 43px;
+  border: 0;
+  background: linear-gradient(135deg, var(--af-blue-1), var(--af-blue-2));
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+@media (max-width: 1699px) {
+  .af-bar { height: 56px; margin-top: 12px; padding: 0 14px 0 10px; border-radius: 20px; font-size: 14px; line-height: 19px; }
+  .af-brand { gap: 10px; font-size: 16px; }
+  .af-logo { width: 38px; height: 38px; border-radius: 12px; }
+  .af-split { height: 26px; margin: 0 18px 0 22px; }
+  .af-nav { gap: 4px; }
+  .af-nav a { gap: 8px; height: 38px; padding: 0 14px 0 12px; border-radius: 13px; }
+  .af-nav svg { width: 19px; height: 19px; }
+  .af-tools { gap: 10px; }
+  .af-bar .af-theme, .af-bar .af-lang { height: 38px; }
+  .af-bar .af-theme { width: 38px; }
+  .af-bar .af-lang { width: 140px; }
+  .af-bar .af-lang button { font-size: 13.5px; }
+  .af-account { gap: 8px; margin-left: 2px; padding-left: 13px; }
+  .af-account [data-slot="avatar"] { width: 38px; height: 38px; font-size: 13.5px; }
+}
+@media (max-width: 1050px) and (min-width: 760px) {
+  .af-brand > span:last-child { display: none; }
+  .af-split { margin: 0 12px; }
+  .af-nav a { padding: 0 11px; }
+}
+@media (max-width: 900px) and (min-width: 760px) {
+  .af-nav svg { display: none; }
+  .af-nav a { padding: 0 9px; }
+  .af-split { margin: 0 6px 0 10px; }
+  .af-tools { gap: 8px; }
+  .af-account { margin-left: 0; padding-left: 9px; }
+}
+@media (max-width: 759px) {
+  .af-bar { flex-wrap: wrap; height: auto; margin-top: 10px; padding: 8px; border-radius: 22px; }
+  .af-brand > span:last-child, .af-split { display: none; }
+  .af-logo { width: 44px; height: 44px; border-radius: 14px; }
+  .af-bar .af-theme, .af-bar .af-lang { height: 44px; }
+  .af-bar .af-theme { width: 44px; }
+  .af-account { margin: 0; padding: 0; border: 0; }
+  .af-account > svg { display: none; }
+  .af-account button::after { inset: 0; }
+  .af-account [data-slot="avatar"] { width: 44px; height: 44px; }
+  .af-nav { order: 3; flex-basis: 100%; min-width: 0; margin-top: 8px; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+  .af-nav::-webkit-scrollbar { display: none; }
+  .af-nav a { flex: 1 0 auto; justify-content: center; height: 44px; padding: 0 8px; font-size: 13.5px; letter-spacing: -0.02em; }
+  .af-nav a:focus-visible { outline-offset: -3px; }
+  .af-nav svg { display: none; }
+}
+@media (max-width: 379px) {
+  .af-nav a { padding: 0 5px; font-size: 13px; }
+}

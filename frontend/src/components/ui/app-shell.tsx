@@ -21,6 +21,11 @@ type AppShellProps = {
   onMobileSidebarClose?: () => void
   /** Thanh trên. */
   header: React.ReactNode
+  /**
+   * Dải gradient chữ trắng sau thanh trên + băng tiêu đề trang (mặc định có). `false` = thanh trên tự có nền riêng
+   * (vd. thẻ trắng chứa menu); trang dùng `PageBanner` thì đặt `standalone` để băng tiêu đề tự có nền gradient.
+   */
+  band?: boolean
   children: React.ReactNode
   className?: string
 }
@@ -97,14 +102,14 @@ export function ShellBand() {
   )
 }
 
-function AppShell({ sidebar, mobileSidebar, mobileSidebarOpen = false, onMobileSidebarClose, header, children, className }: AppShellProps) {
+function AppShell({ sidebar, mobileSidebar, mobileSidebarOpen = false, onMobileSidebarClose, header, band = true, children, className }: AppShellProps) {
   const [scrolled, setScrolled] = React.useState(false)
   const drawerRef = React.useRef<HTMLDivElement>(null)
   const columnRef = React.useRef<HTMLDivElement>(null)
   const scrollRef = React.useRef<HTMLDivElement>(null)
   // Giao diện kính (mặc định) hay phẳng sáng — người dùng chọn ở thanh trên (lib/ui-theme.ts).
   const glass = useGlassUi()
-  useShellBand(columnRef, scrollRef, !glass)
+  useShellBand(columnRef, scrollRef, !glass && band)
 
   React.useEffect(() => {
     if (!mobileSidebarOpen) return
@@ -143,8 +148,8 @@ function AppShell({ sidebar, mobileSidebar, mobileSidebarOpen = false, onMobileS
       )}
 
       <div ref={columnRef} className="relative flex min-w-0 flex-1 flex-col">
-        {!glass && <ShellBand />}
-        <div className={cn("contents", glass ? "shell-inverse" : "on-band")}>{header}</div>
+        {!glass && band && <ShellBand />}
+        <div className={cn("contents", glass ? "shell-inverse" : band && "on-band")}>{header}</div>
         <div
           data-slot="app-shell-panel"
           className={cn(

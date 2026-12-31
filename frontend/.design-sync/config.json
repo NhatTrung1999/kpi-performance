@@ -17,7 +17,8 @@
     "CardFooter": null,
     "PopoverTrigger": null,
     "PopoverContent": null,
-    "PopoverClose": null
+    "PopoverClose": null,
+    "GlassCard": null
   },
   "guidelinesGlob": [
     "../docs/*.md"
@@ -102,6 +103,26 @@
       "cardMode": "column"
     },
     "DataGrid": {
+      "cardMode": "column"
+    },
+    "PageShell": {
+      "cardMode": "single",
+      "primaryStory": "TablePage",
+      "viewport": "1120x600"
+    },
+    "PageBanner": {
+      "cardMode": "column"
+    },
+    "TableCard": {
+      "cardMode": "column"
+    },
+    "TableCardBar": {
+      "cardMode": "column"
+    },
+    "TableCardBody": {
+      "cardMode": "column"
+    },
+    "TableSkeleton": {
       "cardMode": "column"
     }
   },

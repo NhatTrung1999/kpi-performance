@@ -1,12 +1,14 @@
 {
-  "grid": "升職與調薪提案表",
-  "banner": {
-    "title": "LYV's Promotion & Salary Proposal · {{month}} 期",
-    "subtitle": "生效日 {{date}}",
+  "title": "升職與<b>調薪</b>",
+  "hero": {
+    "name": "LYV's Promotion & Salary Proposal",
+    "effective": "生效日 {{date}}",
+    "deadline": "截止 {{date}}",
     "proposed": "提案",
-    "proposedValue": "{{count}}/{{total}} 人",
-    "deadline": "截止 {{date}}"
+    "proposedValue": "{{count}}/{{total}} 人"
   },
+  "list": "員工名單",
+  "grid": "升職與調薪提案表",
   "status": {
     "draft": "編製中",
     "submitted": "待核准",

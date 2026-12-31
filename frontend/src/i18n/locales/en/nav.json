@@ -1,9 +1,5 @@
 {
   "proposals": "KPI proposal",
   "promotions": "Promotion & salary",
-  "roles": "Permissions",
-  "groups": {
-    "proposal": "PROPOSALS",
-    "admin": "ADMINISTRATION"
-  }
+  "roles": "Permissions"
 }

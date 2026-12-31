@@ -2,8 +2,6 @@
   "appName": "KPI Performance",
   "user": "Người dùng",
   "loading": "Đang tải",
-  "openMenu": "Mở menu",
-  "closeMenu": "Đóng menu",
   "mainNav": "Điều hướng chính",
   "notifications": "Thông báo",
   "unknownRole": "Chưa xác định vai trò",
@@ -28,7 +26,6 @@
     "close": "Đóng thông báo"
   },
   "forbidden": {
-    "title": "Không có quyền truy cập",
     "heading": "Bạn không có quyền truy cập",
     "description": "Trang này chỉ dành cho các vai trò được cấp quyền. Nếu cần truy cập, vui lòng liên hệ Admin.",
     "back": "Về trang chủ"
@@ -41,8 +38,6 @@
     "down": "Giảm"
   },
   "shell": {
-    "collapseSidebar": "Thu gọn thanh bên",
-    "expandSidebar": "Mở rộng thanh bên",
     "accountMenu": "Menu tài khoản",
     "profile": "Hồ sơ & cài đặt",
     "shortcuts": "Phím tắt",
@@ -55,19 +50,16 @@
   "shortcuts": {
     "title": "Phím tắt",
     "description": "Phím tắt dùng được ở mọi nơi, trừ khi đang gõ trong ô nhập.",
-    "toggleSidebar": "Thu gọn hoặc mở rộng thanh bên",
     "focusSearch": "Tìm mục tiêu và đánh giá",
     "showShortcuts": "Hiện danh sách phím tắt",
     "closeDialog": "Đóng menu và hộp thoại",
     "keys": {
-      "toggleSidebar": "Ctrl B",
       "search": "Ctrl K",
       "showShortcuts": "?",
       "close": "Esc"
     }
   },
   "retry": "Thử lại",
-  "quarterLabel": "Q{{quarter}} {{year}}",
   "roundLabel": "Đợt {{month}}",
   "underConstruction": {
     "heading": "Đang xây dựng",

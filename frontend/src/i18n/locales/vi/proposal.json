@@ -1,24 +1,144 @@
 {
-  "banner": {
-    "title": "Đề xuất KPI của DC - đợt {{round}}",
-    "subtitle": "Kỳ {{range}}"
+  "title": "Đề xuất <b>KPI</b>",
+  "hero": {
+    "quarter": "Quý {{quarter}}/{{year}}",
+    "round": "DC · Đợt {{round}}",
+    "range": "{{from}} – {{to}}",
+    "deadline": "Hạn nộp {{date}}"
   },
   "badge": {
     "open": "Đang mở",
-    "deadline": "Hạn {{date}}",
     "submitted": "Đã gửi",
-    "awaiting": "Chờ duyệt",
     "approved": "Đã duyệt",
     "filled": "Đã điền",
     "decided": "Đã quyết định",
     "filledValue": "{{filled}}/{{total}}"
   },
-  "unitLabel": "Bộ phận:",
-  "unitFilter": "Lọc theo bộ phận",
-  "nameFilter": "Tìm theo họ tên hoặc số thẻ",
-  "allUnits": "Tất cả",
-  "searchPlaceholder": "Tìm tên hoặc số thẻ",
+  "pill": {
+    "draft": "Chủ quản đang lập đề xuất",
+    "submitted": "Đã gửi · Chờ BLĐ duyệt",
+    "approved": "BLĐ đã duyệt"
+  },
+  "list": "Danh sách nhân viên",
+  "unitFilter": "Lọc theo đơn vị",
+  "allUnits": "Tất cả đơn vị",
+  "searchPlaceholder": "Tìm theo tên hoặc mã thẻ",
   "search": "Tìm nhân viên",
+  "filter": {
+    "button": "Bộ lọc",
+    "result": "Kết quả đánh giá",
+    "hrStatus": "Tình trạng nhân sự",
+    "working": "Đang làm việc",
+    "issuesOnly": "Chỉ xem người có cảnh báo ABC",
+    "clear": "Xóa bộ lọc"
+  },
+  "columns": {
+    "employee": "Nhân viên",
+    "cardNo": "Mã thẻ",
+    "unit": "Đơn vị",
+    "position": "Chức vụ",
+    "joinDate": "Ngày vào làm",
+    "seniority": "Thâm niên",
+    "abc": "Xếp loại ABC",
+    "abcPeriod": "3 tháng gần nhất",
+    "hrStatus": "Tình trạng nhân sự",
+    "result": "Kết quả đánh giá",
+    "prev": "KPI quý {{quarter}}",
+    "prevShort": "Quý {{quarter}}:",
+    "next": "KPI đề xuất",
+    "diff": "Chênh lệch"
+  },
+  "years": "{{value}} năm",
+  "leaveRange": "{{from}} – {{to}}",
+  "resignFrom": "Nghỉ từ {{date}}",
+  "total": "Tổng cộng",
+  "employeeCount_one": "{{count}} nhân viên",
+  "employeeCount_other": "{{count}} nhân viên",
+  "detail": {
+    "title": "Chi tiết đề xuất",
+    "previous": "Nhân viên trước",
+    "following": "Nhân viên sau",
+    "close": "Đóng chi tiết",
+    "position": "{{index}} / {{total}}",
+    "compare": "So sánh KPI",
+    "prevQuarter": "Quý {{quarter}}",
+    "nextQuarter": "Quý {{quarter}} · Đề xuất",
+    "same": "Không đổi",
+    "abc": "Xếp loại 3 tháng gần nhất",
+    "duties": "Công việc và hiệu suất hiện tại",
+    "dutiesPlaceholder": "Nhập nhận xét về kết quả công việc…",
+    "amount": "Mức KPI đề xuất",
+    "note": "Ghi chú",
+    "board": "Quyết định của BLĐ",
+    "save": "Lưu đề xuất",
+    "saved": "Đã lưu"
+  },
+  "results": {
+    "suspend": {
+      "label": "Tạm hoãn KPI",
+      "hint": "(Suspend KPI)",
+      "short": "Tạm hoãn KPI",
+      "reason": ""
+    },
+    "sick": {
+      "label": "Giảm KPI theo thời gian nghỉ ốm",
+      "hint": "(Reduce KPI based on sick leave duration)",
+      "short": "Giảm KPI",
+      "reason": "Theo thời gian nghỉ ốm"
+    },
+    "cancel": {
+      "label": "Hủy bỏ KPI",
+      "hint": "(Cancelled KPI)",
+      "short": "Hủy bỏ KPI",
+      "reason": ""
+    },
+    "maintain": {
+      "label": "Giữ nguyên KPI",
+      "hint": "(maintain KPI)",
+      "short": "Giữ nguyên KPI",
+      "reason": ""
+    },
+    "increase": {
+      "label": "Tăng KPI theo hiệu suất cv",
+      "hint": "(Increase KPI based on work performance)",
+      "short": "Tăng KPI",
+      "reason": "Theo hiệu suất công việc"
+    },
+    "reduce": {
+      "label": "Giảm KPI theo hiệu suất cv",
+      "hint": "(Reduce KPI based on Job performance)",
+      "short": "Giảm KPI",
+      "reason": "Theo hiệu suất công việc"
+    },
+    "add": {
+      "label": "Add new KPI",
+      "hint": "",
+      "short": "Thêm KPI mới",
+      "reason": ""
+    }
+  },
+  "status": {
+    "active": "",
+    "maternity": "Nghỉ Thai Sản",
+    "sickLeave": "Nghỉ Ốm dài ngày",
+    "resigning": "Sắp thôi việc",
+    "contractSuspended": "Tạm hoãn HĐ",
+    "resigned": "Đã thôi việc"
+  },
+  "issue": {
+    "mustReduce": "Bình bầu 3C: bắt buộc chọn kết quả giảm KPI",
+    "capIncrease": "Bình bầu 2C: chỉ được tăng tối đa {{max}}"
+  },
+  "fieldIssue": {
+    "mustReduce": "Chưa đúng quy tắc: có {{times}}C thì phải chọn một kết quả giảm KPI.",
+    "capIncrease": "Vượt mức cho phép: có {{times}}C chỉ được tăng tối đa {{max}}."
+  },
+  "rules": {
+    "body": "Xét hiệu suất cùng xếp loại ABC trong 3 tháng gần nhất.",
+    "c3": "Giảm KPI",
+    "c2": "Tăng tối đa {{max}}",
+    "c1": "Không ảnh hưởng"
+  },
   "issues_one": "Còn {{count}} cảnh báo bình bầu ABC",
   "issues_other": "Còn {{count}} cảnh báo bình bầu ABC",
   "saveDraft": "Lưu nháp",
@@ -27,11 +147,6 @@
   "submit": "Xác nhận & gửi",
   "approve": "Phê duyệt",
   "return": "Trả lại",
-  "pill": {
-    "draft": "Chủ quản đang lập đề xuất",
-    "submitted": "Đã gửi · Chờ BLĐ duyệt",
-    "approved": "BLĐ đã duyệt"
-  },
   "loadError": "Không tải được đề xuất KPI.",
   "saveError": "Không lưu được bản nháp. Vui lòng thử lại.",
   "actionError": "Không thực hiện được. Vui lòng thử lại.",
@@ -43,7 +158,7 @@
   "confirm": {
     "cancel": "Hủy",
     "submit": {
-      "title": "Gửi đề xuất KPI cho các bộ phận {{units}}?",
+      "title": "Gửi đề xuất KPI cho các đơn vị {{units}}?",
       "description": "BLĐ sẽ nhận được email thông báo. Sau khi gửi bạn không thể chỉnh sửa, trừ khi được trả lại.",
       "confirm": "Xác nhận gửi"
     },
@@ -58,77 +173,11 @@
       "confirm": "Trả lại"
     }
   },
-  "grid": "Bảng đề xuất KPI",
-  "groups": {
-    "hr": "lấy theo dữ liệu của HT nhân sự",
-    "cqFill": "dữ liệu CQ tự điền theo tính chất CV của NV đang phụ trách",
-    "preset": "Thiết lập sẵn & cho chọn",
-    "system": "dữ liệu lấy từ thông tin gần nhất trên hệ thống",
-    "cqGive": "dữ liệu CQ tự cho sau khi xem xét các tiêu chí đánh giá",
-    "auto": "HT tự tính"
-  },
-  "cols": {
-    "unit": { "label": "BỘ PHẬN", "sub": "單位" },
-    "name": { "label": "HỌ TÊN", "sub": "姓名" },
-    "cardNo": { "label": "SỐ THẺ", "sub": "工号" },
-    "joinDate": { "label": "NVCT", "sub": "進廠日期" },
-    "seniority": { "label": "Thâm niên làm việc", "sub": "工作年資" },
-    "position": { "label": "Chức vụ", "sub": "職務" },
-    "abc": { "label": "Bình bầu ABC trong 3 tháng gần nhất", "sub": "" },
-    "status": { "label": "Tình trạng nhân viên", "sub": "" },
-    "leave": { "label": "Thời gian nghỉ ỐM/ Thai sản/ THHĐ", "sub": "" },
-    "resignDate": { "label": "Ngày thôi việc", "sub": "" },
-    "duties": { "label": "Công việc đang phụ trách & hiệu suất", "sub": "目前職責與績效" },
-    "result": { "label": "Kết quả đánh giá", "sub": "審核結果" },
-    "prev": { "label": "{{period}}", "sub": "（金额）" },
-    "next": { "label": "{{period}}", "sub": "（金额）" },
-    "diff": { "label": "Diff", "sub": "" },
-    "note": { "label": "Ghi chú", "sub": "" },
-    "board": { "label": "Quyết định của BLĐ", "sub": "管理委員會的決定" }
-  },
-  "results": {
-    "suspend": { "label": "Tạm hoãn KPI", "hint": "(Suspend KPI)" },
-    "sick": { "label": "Giảm KPI theo thời gian nghỉ ốm", "hint": "(Reduce KPI based on sick leave duration)" },
-    "cancel": { "label": "Hủy bỏ KPI", "hint": "(Cancelled KPI)" },
-    "maintain": { "label": "Giữ nguyên KPI", "hint": "(maintain KPI)" },
-    "increase": { "label": "Tăng KPI theo hiệu suất cv", "hint": "(Increase KPI based on work performance)" },
-    "reduce": { "label": "Giảm KPI theo hiệu suất cv", "hint": "(Reduce KPI based on Job performance)" },
-    "add": { "label": "Add new KPI", "hint": "" }
-  },
-  "status": {
-    "active": "",
-    "maternity": "Nghỉ Thai Sản",
-    "sickLeave": "Nghỉ Ốm dài ngày",
-    "resigning": "Sắp thôi việc",
-    "contractSuspended": "Tạm hoãn HĐ",
-    "resigned": "Đã thôi việc"
-  },
-  "leaveRange": "{{from}} → {{to}}",
-  "issue": {
-    "mustReduce": "Bình bầu 3C: bắt buộc chọn kết quả giảm KPI",
-    "capIncrease": "Bình bầu 2C: chỉ được tăng tối đa {{max}}"
-  },
-  "rules": {
-    "body": "Đánh giá hiệu suất công việc kết hợp với bình bầu A-B-C trong 3 tháng gần nhất",
-    "c3": "3C: giảm KPI",
-    "c2": "2C: tăng tối đa {{max}}",
-    "c1": "1C: không ảnh hưởng"
-  },
-  "total": "Tổng cộng",
-  "employeeCount_one": "{{count}} nhân viên",
-  "employeeCount_other": "{{count}} nhân viên",
-  "placeholder": "Nhập...",
   "none": "—",
+  "placeholder": "Nhập...",
   "boardPending": "Chờ BLĐ",
   "boardOnly": "Chỉ BLĐ cập nhật",
-  "noMatch": "Không có nhân viên phù hợp.",
-  "noScopeTitle": "Chưa được giao bộ phận nào",
-  "noScopeHint": "Liên hệ Admin để được gán các bộ phận bạn quản lý.",
-  "fields": {
-    "duties": "Công việc & hiệu suất của {{name}}",
-    "result": "Kết quả đánh giá của {{name}}",
-    "amount": "Số tiền KPI kỳ này của {{name}}",
-    "note": "Ghi chú cho {{name}}",
-    "decision": "Quyết định của BLĐ cho {{name}}"
-  }
+  "noMatch": "Không có nhân viên nào khớp. Thử từ khóa khác hoặc bỏ bớt bộ lọc.",
+  "noScopeTitle": "Chưa được giao đơn vị nào",
+  "noScopeHint": "Liên hệ Admin để được gán các đơn vị bạn quản lý."
 }

@@ -21,7 +21,7 @@ type Props = {
   onPick: (id: string) => void;
   /** Nhóm (nút lá) đã thuộc phạm vi của ít nhất một chủ quản. */
   covered: Set<string>;
-  /** Chỉ hiện nhóm chưa có chủ quản (bật từ huy hiệu trên banner); tự tắt khi đóng menu. */
+  /** Chỉ hiện nhóm chưa có chủ quản (bật từ huy hiệu ở đầu trang); tự tắt khi đóng menu. */
   orphanOnly: boolean;
   orphanCount: number;
   onOrphanOnlyChange: (on: boolean) => void;
@@ -74,17 +74,14 @@ export const UnitMenu = ({ ref, units, status, onRetry, selected, onPick, covere
 
   return (
     <Popover open={open} onOpenChange={changeOpen}>
-      <PopoverTrigger
-        render={<Button variant="outline" />}
-        className="h-9 w-full justify-start gap-2 text-[13px] font-medium sm:w-80"
-      >
-        <Building2 className="size-[15px] flex-none text-muted-foreground" />
-        <span className="min-w-0 flex-1 truncate text-left">
+      <PopoverTrigger className="af-select roles-unit">
+        <Building2 aria-hidden="true" />
+        <span>
           {selected ? (zh ? `${name}-${zh}` : name) : status === 'pending' ? `${t('common:loading')}…` : t('unit')}
         </span>
-        <ChevronDown className="size-3.5 flex-none opacity-60" />
+        <ChevronDown aria-hidden="true" />
       </PopoverTrigger>
-      <PopoverContent className="w-95 min-w-95 p-1.5" onKeyDown={onListKeyDown}>
+      <PopoverContent className="w-95 max-w-[calc(100vw-2rem)] min-w-0 p-1.5" onKeyDown={onListKeyDown}>
         <div className="flex-none px-1 pt-1 pb-2">
           <Input value={mq} onChange={(e) => { setMq(e.target.value); setLimit(STEP); }} placeholder={t('searchUnitPlaceholder')} aria-label={t('searchUnit')} startIcon={<Search />} className="h-8.5 pl-9" />
         </div>

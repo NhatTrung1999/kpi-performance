@@ -1,6 +1,6 @@
 {
   "retry": "重試",
-  "invalidCredentials": "帳號或密碼錯誤。",
+  "invalidCredentials": "帳號或密碼不正確。",
   "attemptsLeft_one": "還剩 {{count}} 次機會。",
   "attemptsLeft_other": "還剩 {{count}} 次機會。",
   "invalidTitle": "登入失敗",

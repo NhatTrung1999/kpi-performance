@@ -52,12 +52,12 @@ export function GuideStrip() {
 
   // min-height (giữ tối thiểu khi mở ở màn hình thấp) cũng chuyển mượt, nếu không khung nhảy ngay 40→112px lúc bấm Mở rộng.
   return (
-    <section data-slot="guide-strip" aria-labelledby="promotion-guide-title" className={cn('flex max-h-48 flex-col overflow-hidden rounded-xl transition-[min-height] duration-[380ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none border border-border bg-card px-3.5 py-2 text-xs leading-normal', open ? 'min-h-28' : 'min-h-10')}>
+    <section data-slot="guide-strip" aria-labelledby="promotion-guide-title" className={cn('flex max-h-48 flex-col overflow-hidden rounded-xl transition-[min-height] duration-[380ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none border px-3.5 py-2 text-[13px] leading-normal', open ? 'min-h-28' : 'min-h-10')}>
       <div className="flex flex-none items-center gap-2">
         <span aria-hidden="true" className="flex size-5.5 flex-none items-center justify-center rounded-md bg-accent text-brand-text">
           <Info className="size-3.5" />
         </span>
-        <h2 id="promotion-guide-title" className="text-[13px] font-semibold">
+        <h2 id="promotion-guide-title" className="text-sm font-semibold">
           {t('guide.title')} <span className="text-[11px] font-normal text-muted-foreground">{t('guide.sub')}</span>
         </h2>
         {/* Tóm tắt một dòng: hiện dần khi thu gọn, ẩn dần khi mở (giữ chỗ để tiêu đề không nhảy). */}

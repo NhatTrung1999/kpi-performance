@@ -69,7 +69,7 @@ export function OrgChartButton({ group, editable }: { group: ReviewGroup; editab
         {editable && (
           <span className={cn('-mt-2 text-xs font-medium tabular-nums', count === 2 ? 'text-success-text' : 'text-warning-text')}>{t('orgChart.count', { count })}</span>
         )}
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {ORG_CHART.slots.map((slot) =>
             editable ? (
               <UploadSlot key={slot} group={group} slot={slot} file={files[slot]} />

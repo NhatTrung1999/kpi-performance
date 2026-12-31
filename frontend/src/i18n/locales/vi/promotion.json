@@ -1,12 +1,14 @@
 {
-  "grid": "Bảng đề xuất thăng chức & tăng lương",
-  "banner": {
-    "title": "LYV's Promotion & Salary Proposal · Đợt {{month}}",
-    "subtitle": "Ngày hiệu lực {{date}}",
+  "title": "Thăng chức & <b>lương</b>",
+  "hero": {
+    "name": "LYV's Promotion & Salary Proposal",
+    "effective": "Ngày hiệu lực {{date}}",
+    "deadline": "Hạn {{date}}",
     "proposed": "Đề xuất",
-    "proposedValue": "{{count}}/{{total}} NV",
-    "deadline": "Hạn {{date}}"
+    "proposedValue": "{{count}}/{{total}} NV"
   },
+  "list": "Danh sách nhân viên",
+  "grid": "Bảng đề xuất thăng chức & tăng lương",
   "status": {
     "draft": "Đang lập",
     "submitted": "Chờ duyệt",

@@ -1,6 +1,6 @@
 {
   "retry": "Thử lại",
-  "invalidCredentials": "Sai mã tài khoản hoặc mật khẩu.",
+  "invalidCredentials": "Mã tài khoản hoặc mật khẩu không đúng.",
   "attemptsLeft_one": "Còn {{count}} lần thử.",
   "attemptsLeft_other": "Còn {{count}} lần thử.",
   "invalidTitle": "Đăng nhập không thành công",
